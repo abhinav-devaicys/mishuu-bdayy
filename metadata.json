@@ -1,0 +1,6 @@
+{
+  "name": "For Mishuu — Birthday Surprise",
+  "description": "A dreamy, romantic mobile-first birthday opening made especially for Madhvi (Mishuu).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
