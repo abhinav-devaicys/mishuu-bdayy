@@ -189,12 +189,12 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
       >
         {/* Top Date Label & Story Reveal */}
-        <div className="flex w-full flex-col items-center pt-1 text-center">
+        <div className="flex w-full flex-col items-center pt-0.5 text-center">
           <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/65">
             28 MAY · THE DAY WE BECAME US
           </p>
 
-          <div className="mt-3 flex min-h-[176px] w-full flex-col items-center justify-start px-1 sm:min-h-[192px]">
+          <div className="mt-2 flex min-h-[168px] w-full flex-col items-center justify-start px-1 sm:min-h-[184px]">
             <AnimatePresence mode="wait">
               {!giftOpened ? (
                 <motion.div
@@ -265,7 +265,7 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex flex-col items-center justify-center pt-4"
+                  className="flex flex-col items-center justify-center pt-3"
                 >
                   <p className="font-serif text-[1.55rem] leading-snug font-semibold text-[#25213D] sm:text-[1.75rem]">
                     We were <span className="font-bold italic text-[#D96B87]">US.</span> ♡
@@ -278,7 +278,7 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
                       y: finalLineVisible ? 0 : 10,
                     }}
                     transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                    className="mt-4 max-w-[315px] font-serif text-[1.22rem] leading-relaxed font-semibold italic text-[#25213D]/92 sm:text-[1.35rem]"
+                    className="mt-3 max-w-[315px] font-serif text-[1.2rem] leading-relaxed font-semibold italic text-[#25213D]/92 sm:text-[1.32rem]"
                     style={{ textWrap: 'balance' }}
                   >
                     “The day my birthday became even more special — because it became the beginning of us.”
@@ -289,10 +289,130 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
           </div>
         </div>
 
-        {/* Middle Stage: Kitty Companion + Glowing Memory Gift Box */}
-        <div className="relative flex w-full max-w-[330px] flex-1 items-end justify-center gap-4 pb-4 sm:gap-6">
-          <div className="relative z-10">
-            <BecameUsKitty giftOpened={giftOpened} />
+        {/* Middle Stage: Cozy Bedroom Vignette + 12:00 AM Birthday Clock + Kitty on Bed + Gift Box */}
+        <div className="relative flex w-full max-w-[344px] flex-1 items-end justify-center gap-3 pb-4 sm:gap-5">
+          {/* Wall Clock at 12:00 AM above the bed (Abhinav's birthday midnight) */}
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[174px] left-7 z-0 flex flex-col items-center sm:bottom-[192px] sm:left-9"
+            animate={
+              prefersReducedMotion
+                ? { opacity: 1 }
+                : giftOpened
+                  ? { scale: [1, 1.07, 1.02], y: [0, -3, 0] }
+                  : { y: [0, -2, 0] }
+            }
+            transition={
+              giftOpened
+                ? { duration: 1.1, ease: [0.16, 1, 0.3, 1] }
+                : { duration: 5.2, repeat: Infinity, ease: 'easeInOut' }
+            }
+          >
+            {/* Warm midnight clock halo */}
+            <motion.div
+              className="absolute -inset-3 rounded-full blur-md"
+              animate={{
+                opacity: giftOpened ? 0.85 : 0.45,
+                scale: giftOpened ? 1.18 : 1,
+              }}
+              transition={{ duration: 0.6 }}
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(246,214,139,0.7) 0%, rgba(244,184,204,0.3) 60%, transparent 80%)',
+              }}
+            />
+
+            {/* Clock face */}
+            <div className="relative flex items-center justify-center drop-shadow-[0_6px_14px_rgba(37,33,61,0.12)]">
+              <svg width="58" height="58" viewBox="0 0 60 60">
+                <circle
+                  cx="30"
+                  cy="30"
+                  r="26"
+                  fill="#FFF4F0"
+                  stroke="#F6D68B"
+                  strokeWidth="3.2"
+                />
+                <circle
+                  cx="30"
+                  cy="30"
+                  r="22"
+                  fill="none"
+                  stroke="rgba(217,107,135,0.22)"
+                  strokeWidth="1"
+                />
+                {/* Hour ticks */}
+                <line x1="30" y1="9" x2="30" y2="12.5" stroke="#D96B87" strokeWidth="1.8" strokeLinecap="round" />
+                <line x1="51" y1="30" x2="47.5" y2="30" stroke="#25213D" strokeOpacity="0.45" strokeWidth="1.5" strokeLinecap="round" />
+                <line x1="30" y1="51" x2="30" y2="47.5" stroke="#25213D" strokeOpacity="0.45" strokeWidth="1.5" strokeLinecap="round" />
+                <line x1="9" y1="30" x2="12.5" y2="30" stroke="#25213D" strokeOpacity="0.45" strokeWidth="1.5" strokeLinecap="round" />
+                {/* Both clock hands pointing straight up to 12:00 */}
+                <line x1="30" y1="30" x2="30" y2="17" stroke="#25213D" strokeWidth="2.4" strokeLinecap="round" />
+                <line x1="30" y1="30" x2="30" y2="13" stroke="#D96B87" strokeWidth="1.7" strokeLinecap="round" />
+                <circle cx="30" cy="30" r="2.6" fill="#F6D68B" stroke="#25213D" strokeWidth="1" />
+              </svg>
+            </div>
+
+            <span className="mt-1 font-sans text-[10px] font-semibold tracking-[0.12em] text-[#25213D]/70">
+              12:00 AM ♡
+            </span>
+          </motion.div>
+
+          {/* Soft pastel bedroom floor / rug shadow anchoring bed & gift */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 bottom-1 z-0 h-7 rounded-full blur-md"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(200,184,244,0.48) 0%, rgba(244,184,204,0.34) 55%, transparent 80%)',
+            }}
+          />
+
+          {/* Cozy Bed + Pillow + Kitty Resting -> Excitedly Coming Out */}
+          <div className="relative z-10 flex flex-col items-center">
+            {/* Bed Headboard behind kitty */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 left-1/2 z-0 h-[112px] w-[166px] -translate-x-1/2 rounded-t-[30px] border-x border-t shadow-sm sm:h-[124px] sm:w-[184px]"
+              style={{
+                background: 'linear-gradient(180deg, #D9CAF8 0%, #C6B2F0 100%)',
+                borderColor: 'rgba(255, 244, 240, 0.78)',
+              }}
+            >
+              {/* Soft inner upholstered arch */}
+              <div
+                className="mx-2.5 mt-2.5 h-[80px] rounded-t-[22px] border sm:h-[90px]"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(255,244,240,0.42) 0%, rgba(244,184,204,0.22) 100%)',
+                  borderColor: 'rgba(255, 244, 240, 0.6)',
+                }}
+              />
+            </div>
+
+            {/* Fluffy Cream Pillow tucked behind kitty */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[52px] left-1/2 z-0 h-[42px] w-[114px] -translate-x-1/2 -rotate-2 rounded-2xl border shadow-xs sm:bottom-[58px] sm:h-[46px] sm:w-[128px]"
+              style={{
+                background: 'linear-gradient(175deg, #FFF4F0 0%, #F7E2EB 100%)',
+                borderColor: 'rgba(255, 255, 255, 0.9)',
+              }}
+            />
+
+            {/* Kitty on Bed */}
+            <div className="relative z-10 mb-2">
+              <BecameUsKitty giftOpened={giftOpened} />
+            </div>
+
+            {/* Mattress & Bed Frame Base */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none relative z-10 -mt-2 h-[18px] w-[176px] rounded-t-xl rounded-b-lg border shadow-sm sm:h-[20px] sm:w-[194px]"
+              style={{
+                background: 'linear-gradient(180deg, #FFF4F0 0%, #E7D6FA 65%, #C8B8F4 100%)',
+                borderColor: 'rgba(255, 244, 240, 0.85)',
+              }}
+            />
           </div>
 
           <div className="relative z-20 mb-1">

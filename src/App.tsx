@@ -10,6 +10,12 @@ import { TuitionClassroomScene } from './components/TuitionClassroomScene';
 import { FirstHiScene } from './components/FirstHiScene';
 import { ChemistryScene } from './components/ChemistryScene';
 import { BecameUsScene } from './components/BecameUsScene';
+import { FirstDateScene } from './components/FirstDateScene';
+import { LittleThingsScene } from './components/LittleThingsScene';
+import { ScrapbookScene } from './components/ScrapbookScene';
+import { LettersScene } from './components/LettersScene';
+import { CakeCelebrationScene } from './components/CakeCelebrationScene';
+import { FinalSurpriseScene } from './components/FinalSurpriseScene';
 
 type StoryChapter =
   | 'opening'
@@ -17,7 +23,12 @@ type StoryChapter =
   | 'chapter-2'
   | 'chapter-3'
   | 'chapter-4'
-  | 'chapter-5-transition';
+  | 'chapter-5'
+  | 'chapter-6'
+  | 'chapter-7'
+  | 'chapter-8'
+  | 'chapter-9'
+  | 'chapter-10';
 
 export default function App() {
   const [chapter, setChapter] = useState<StoryChapter>('opening');
@@ -92,54 +103,97 @@ export default function App() {
             className="w-full"
           >
             <BecameUsScene
-              onContinue={() => setChapter('chapter-5-transition')}
+              onContinue={() => setChapter('chapter-5')}
             />
           </motion.div>
         )}
 
-        {chapter === 'chapter-5-transition' && (
-          <motion.main
-            key="scene-chapter-5-transition"
+        {chapter === 'chapter-5' && (
+          <motion.div
+            key="scene-chapter-5"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-6 text-center select-none"
-            style={{
-              background:
-                'linear-gradient(170deg, #FFF4F0 0%, #FCE8F0 55%, #EDE3FA 100%)',
-            }}
+            className="w-full"
           >
-            <p className="font-sans text-xs font-medium tracking-[0.08em] text-[#25213D]/60">
-              Next Chapter
-            </p>
-            <h1
-              className="mt-3 font-serif text-[2rem] leading-tight font-semibold text-[#25213D] sm:text-[2.35rem]"
-              style={{ textWrap: 'balance' }}
-            >
-              Our Story Continues ♡
-            </h1>
-            <p className="mt-2.5 max-w-[290px] font-sans text-[15px] leading-relaxed font-medium text-[#25213D]/75">
-              And every day since 28 May has been my favourite chapter…
-            </p>
+            <FirstDateScene
+              onContinue={() => setChapter('chapter-6')}
+            />
+          </motion.div>
+        )}
 
-            <div className="mt-8 flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setChapter('chapter-4')}
-                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border border-[#D96B87]/35 bg-[#FFF4F0]/80 px-5 py-2.5 font-sans text-xs font-semibold text-[#D96B87] transition-colors hover:bg-[#F4B8CC]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B87]"
-              >
-                <span className="whitespace-nowrap">Back to 28 May</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setChapter('opening')}
-                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full px-4 py-2.5 font-sans text-xs font-medium text-[#25213D]/70 transition-colors hover:text-[#25213D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B87]"
-              >
-                <span className="whitespace-nowrap">Replay Opening</span>
-              </button>
-            </div>
-          </motion.main>
+        {chapter === 'chapter-6' && (
+          <motion.div
+            key="scene-chapter-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full"
+          >
+            <LittleThingsScene
+              onContinue={() => setChapter('chapter-7')}
+            />
+          </motion.div>
+        )}
+
+        {chapter === 'chapter-7' && (
+          <motion.div
+            key="scene-chapter-7"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full"
+          >
+            <ScrapbookScene
+              onContinue={() => setChapter('chapter-8')}
+            />
+          </motion.div>
+        )}
+
+        {chapter === 'chapter-8' && (
+          <motion.div
+            key="scene-chapter-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full"
+          >
+            <LettersScene
+              onContinue={() => setChapter('chapter-9')}
+            />
+          </motion.div>
+        )}
+
+        {chapter === 'chapter-9' && (
+          <motion.div
+            key="scene-chapter-9"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full"
+          >
+            <CakeCelebrationScene
+              onContinue={() => setChapter('chapter-10')}
+            />
+          </motion.div>
+        )}
+
+        {chapter === 'chapter-10' && (
+          <motion.div
+            key="scene-chapter-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full"
+          >
+            <FinalSurpriseScene onReplayStory={() => setChapter('opening')} />
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

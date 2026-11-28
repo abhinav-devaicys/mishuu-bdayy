@@ -68,55 +68,116 @@ export function MemoryGiftBox({
           </div>
         )}
 
-        {/* Heart-shaped Memory Card rising from the open gift */}
+        {/* Helium Heart-Shaped "Us ♡" Balloon floating up from the open gift */}
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.45 }}
+            initial={{ opacity: 0, y: 18, x: 0, scale: 0.35, rotate: -6 }}
             animate={
               prefersReducedMotion
-                ? { opacity: 1, y: -46, scale: 1 }
+                ? { opacity: 1, y: -112, x: 0, scale: 1, rotate: 0 }
                 : {
-                    opacity: [0, 1, 1],
-                    y: [14, -56, -48],
-                    scale: [0.45, 1.08, 1],
+                    opacity: [0, 1, 1, 1],
+                    y: [18, -42, -98, -126],
+                    x: [0, -9, 7, 0],
+                    scale: [0.35, 0.92, 1.05, 1],
+                    rotate: [-6, 5, -4, 0],
                   }
             }
-            transition={{ duration: 0.95, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 2.1, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute z-20 flex flex-col items-center justify-center"
           >
-            <div className="relative flex items-center justify-center">
+            <motion.div
+              animate={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      y: [0, -11, 0],
+                      x: [-3, 5, -3],
+                      rotate: [-3.5, 3.5, -3.5],
+                    }
+              }
+              transition={{
+                duration: 4.0,
+                delay: 2.1,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+              className="relative flex flex-col items-center"
+              style={{ transformOrigin: 'bottom center' }}
+            >
+              {/* Soft golden-pink helium balloon glow */}
               <div
                 aria-hidden="true"
-                className="absolute -inset-2 rounded-full blur-md"
+                className="absolute -inset-3 top-0 bottom-14 rounded-full blur-md"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(246,214,139,0.68) 0%, rgba(244,184,204,0.4) 60%, transparent 80%)',
+                    'radial-gradient(circle, rgba(246,214,139,0.62) 0%, rgba(244,184,204,0.45) 58%, transparent 82%)',
                 }}
               />
+
+              {/* Glossy inflated heart balloon SVG */}
+              <div className="relative flex items-center justify-center">
+                <svg
+                  width="76"
+                  height="72"
+                  viewBox="0 0 72 68"
+                  className="relative drop-shadow-[0_12px_20px_rgba(217,107,135,0.42)]"
+                >
+                  <defs>
+                    <radialGradient id="usBalloonGrad" cx="34%" cy="26%" r="74%">
+                      <stop offset="0%" stopColor="#FFF4F0" />
+                      <stop offset="30%" stopColor="#F9BFD3" />
+                      <stop offset="76%" stopColor="#E67A98" />
+                      <stop offset="100%" stopColor="#C95676" />
+                    </radialGradient>
+                  </defs>
+                  {/* Heart balloon body */}
+                  <path
+                    d="M36 58.5C34.7 58.5 33.5 58.1 32.6 57.3C16.2 43.7 5.5 34.6 5.5 22.4C5.5 12.9 13.1 5.5 22.6 5.5C28.1 5.5 33.2 8.1 36 12.2C38.8 8.1 43.9 5.5 49.4 5.5C58.9 5.5 66.5 12.9 66.5 22.4C66.5 34.6 55.8 43.7 39.4 57.3C38.5 58.1 37.3 58.5 36 58.5Z"
+                    fill="url(#usBalloonGrad)"
+                    stroke="#FFF4F0"
+                    strokeWidth="1.8"
+                  />
+                  {/* Glossy specular arc on upper-left lobe */}
+                  <path
+                    d="M14.5 20C14.9 14.4 19.3 10.9 24.4 11.1"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.78)"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="15.1" cy="26" r="1.5" fill="rgba(255,255,255,0.7)" />
+                  {/* Pinched balloon knot */}
+                  <path
+                    d="M33.1 58.7L38.9 58.7L37.4 63.2C37.1 63.9 34.9 63.9 34.6 63.2Z"
+                    fill="#D96B87"
+                    stroke="#FFF4F0"
+                    strokeWidth="1.2"
+                  />
+                </svg>
+
+                <span className="absolute pb-2.5 font-serif text-[15px] font-bold italic tracking-tight text-[#25213D] drop-shadow-[0_1px_2px_rgba(255,244,240,0.85)]">
+                  Us ♡
+                </span>
+              </div>
+
+              {/* Long trailing wavy balloon ribbon string */}
               <svg
-                width="68"
-                height="62"
-                viewBox="0 0 64 58"
-                className="relative drop-shadow-[0_8px_18px_rgba(217,107,135,0.45)]"
+                width="20"
+                height="68"
+                viewBox="0 0 20 68"
+                className="-mt-1.5 overflow-visible"
+                aria-hidden="true"
               >
-                <defs>
-                  <linearGradient id="memoryHeartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#FFF4F0" />
-                    <stop offset="55%" stopColor="#F8C8D9" />
-                    <stop offset="100%" stopColor="#D96B87" />
-                  </linearGradient>
-                </defs>
                 <path
-                  d="M32 55.5C30.8 55.5 29.7 55.1 28.9 54.4C14.1 41.7 4.5 33.4 4.5 22.1C4.5 13.4 11.3 6.5 19.9 6.5C24.8 6.5 29.4 8.9 32 12.6C34.6 8.9 39.2 6.5 44.1 6.5C52.7 6.5 59.5 13.4 59.5 22.1C59.5 33.4 49.9 41.7 35.1 54.4C34.3 55.1 33.2 55.5 32 55.5Z"
-                  fill="url(#memoryHeartGrad)"
-                  stroke="#FFF4F0"
-                  strokeWidth="2"
+                  d="M10 0 C16 10, 4 21, 11 33 C17 44, 5 55, 10 68"
+                  fill="none"
+                  stroke="#F6D68B"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
                 />
               </svg>
-              <span className="absolute pb-1 font-serif text-[13px] font-bold italic text-[#25213D]">
-                Us ♡
-              </span>
-            </div>
+            </motion.div>
           </motion.div>
         )}
 
