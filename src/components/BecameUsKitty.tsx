@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 interface BecameUsKittyProps {
   giftOpened: boolean;
@@ -15,7 +16,6 @@ const CELEBRATION_HEARTS = [
 ];
 
 export function BecameUsKitty({ giftOpened }: BecameUsKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -92,20 +92,22 @@ export function BecameUsKitty({ giftOpened }: BecameUsKittyProps) {
           transition={
             giftOpened
               ? { duration: 1.35, ease: [0.16, 1, 0.3, 1] }
-              : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }
+              : { duration: 4.2, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }
           }
         >
           <div className="relative h-[126px] w-[136px] sm:h-[140px] sm:w-[152px]">
-            {!imageError ? (
-              <div className="relative h-full w-full">
-                <img
-                  src={KITTY_IMAGE_SRC}
-                  alt="Kitty resting on a bed and getting excited on Abhinav's 28 May birthday"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImageError(true)}
-                  className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_12px_20px_rgba(37,33,61,0.18)]"
-                  draggable={false}
-                />
+            <div className="relative h-full w-full">
+              <SmoothImage
+                src={KITTY_IMAGE_SRC}
+                alt="Kitty resting on a bed and getting excited on Abhinav's 28 May birthday"
+                wrapperClassName="h-full w-full rounded-2xl"
+                className="h-full w-full object-contain object-bottom select-none"
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
+                    Kitty
+                  </div>
+                }
+              />
 
                 {/* Soft natural blinking */}
                 {!prefersReducedMotion && (
@@ -150,35 +152,35 @@ export function BecameUsKitty({ giftOpened }: BecameUsKittyProps) {
                 {/* Warm blushing cheeks (intensifies when excited out of blanket) */}
                 <motion.span
                   aria-hidden="true"
-                  className="pointer-events-none absolute rounded-full blur-[3px]"
+                  className="pointer-events-none absolute rounded-full"
                   style={{
-                    left: '41%',
-                    top: '59%',
-                    width: '13%',
-                    height: '7%',
-                    backgroundColor: '#D96B87',
+                    left: '40%',
+                    top: '58%',
+                    width: '15%',
+                    height: '9%',
+                    background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                   }}
                   initial={false}
                   animate={{
-                    opacity: giftOpened ? 0.76 : 0.3,
-                    scale: giftOpened ? 1.2 : 1,
+                    opacity: giftOpened ? 0.92 : 0.4,
+                    scale: giftOpened ? 1.18 : 1,
                   }}
                   transition={{ duration: 0.55 }}
                 />
                 <motion.span
                   aria-hidden="true"
-                  className="pointer-events-none absolute rounded-full blur-[3px]"
+                  className="pointer-events-none absolute rounded-full"
                   style={{
-                    left: '70%',
-                    top: '60%',
-                    width: '13%',
-                    height: '7%',
-                    backgroundColor: '#D96B87',
+                    left: '69%',
+                    top: '59%',
+                    width: '15%',
+                    height: '9%',
+                    background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                   }}
                   initial={false}
                   animate={{
-                    opacity: giftOpened ? 0.76 : 0.3,
-                    scale: giftOpened ? 1.2 : 1,
+                    opacity: giftOpened ? 0.92 : 0.4,
+                    scale: giftOpened ? 1.18 : 1,
                   }}
                   transition={{ duration: 0.55 }}
                 />
@@ -211,7 +213,6 @@ export function BecameUsKitty({ giftOpened }: BecameUsKittyProps) {
                       height={giftOpened ? '30' : '22'}
                       viewBox="0 0 24 24"
                       fill="#D96B87"
-                      className="drop-shadow-[0_4px_10px_rgba(217,107,135,0.45)]"
                     >
                       <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
                     </svg>
@@ -220,12 +221,7 @@ export function BecameUsKitty({ giftOpened }: BecameUsKittyProps) {
                     )}
                   </div>
                 </motion.div>
-              </div>
-            ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
-                Kitty
-              </div>
-            )}
+            </div>
           </div>
         </motion.div>
 

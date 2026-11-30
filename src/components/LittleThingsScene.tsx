@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   LITTLE_THINGS_CARDS,
@@ -147,69 +147,50 @@ export function LittleThingsScene({ onContinue }: LittleThingsSceneProps) {
           }}
         />
 
-        {/* Soft glowing center halo */}
-        <motion.div
-          className="absolute top-[44%] left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.58 }
-              : { opacity: [0.48, 0.74, 0.48], scale: [0.96, 1.04, 0.96] }
-          }
-          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background:
-              'radial-gradient(circle, rgba(246,214,139,0.5) 0%, rgba(244,184,204,0.4) 55%, transparent 80%)',
-          }}
-        />
+        {/* Soft glowing center halo (pure radial gradient, no CSS blur filter) */}
+        <div className="pointer-events-none absolute top-[44%] left-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2">
+          <div
+            className={`h-full w-full rounded-full ${prefersReducedMotion ? 'opacity-58' : 'anim-gpu-pulse'}`}
+            style={{
+              '--anim-dur': '5.5s',
+              background:
+                'radial-gradient(circle, rgba(246,214,139,0.44) 0%, rgba(244,184,204,0.34) 48%, transparent 72%)',
+            } as CSSProperties}
+          />
+        </div>
 
-        {/* Tiny floating hearts */}
+        {/* Tiny floating hearts (GPU CSS animation) */}
         {FLOATING_HEARTS.map((heart) => (
-          <motion.div
+          <div
             key={heart.id}
-            className="absolute"
-            style={{ left: heart.x, top: heart.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.45 }
-                : { opacity: [0.22, 0.7, 0.22], y: [0, -10, 0], rotate: [-6, 6, -6] }
-            }
-            transition={{
-              duration: heart.duration,
-              delay: heart.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+            className={`absolute ${prefersReducedMotion ? 'opacity-45' : 'anim-gpu-heart'}`}
+            style={{
+              left: heart.x,
+              top: heart.y,
+              '--anim-dur': `${heart.duration}s`,
+              '--anim-delay': `${heart.delay}s`,
+            } as CSSProperties}
           >
             <svg width={heart.size} height={heart.size} viewBox="0 0 24 24" fill={heart.color}>
               <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
             </svg>
-          </motion.div>
+          </div>
         ))}
 
-        {/* Glowing warm dust sparkles */}
+        {/* Glowing warm dust sparkles (GPU CSS animation) */}
         {GLOWING_SPARKLES.map((sp) => (
-          <motion.span
+          <span
             key={sp.id}
-            className="absolute rounded-full"
+            className={`absolute rounded-full ${prefersReducedMotion ? 'opacity-45' : 'anim-gpu-twinkle'}`}
             style={{
               left: sp.x,
               top: sp.y,
-              width: sp.size,
-              height: sp.size,
-              backgroundColor: '#F6D68B',
-              boxShadow: '0 0 8px rgba(246, 214, 139, 0.85)',
-            }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.45 }
-                : { opacity: [0.2, 0.78, 0.2], y: [0, -8, 0] }
-            }
-            transition={{
-              duration: sp.duration,
-              delay: sp.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+              width: sp.size * 2.3,
+              height: sp.size * 2.3,
+              background: 'radial-gradient(circle, rgba(246,214,139,0.92) 0%, rgba(246,214,139,0.32) 55%, transparent 80%)',
+              '--anim-dur': `${sp.duration}s`,
+              '--anim-delay': `${sp.delay}s`,
+            } as CSSProperties}
           />
         ))}
       </div>
@@ -225,13 +206,16 @@ export function LittleThingsScene({ onContinue }: LittleThingsSceneProps) {
       >
         {/* Top Scrapbook Header */}
         <div className="flex w-full flex-col items-center pt-0.5 text-center">
-          <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/65">
+          <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/75">
             IT WAS ALWAYS THE LITTLE THINGS
           </p>
         </div>
 
         {/* Interactive Prompt / Scrapbook Memory Cards / Final Heartfelt Note */}
-        <div className="relative flex min-h-[228px] w-full flex-col items-center justify-center px-1 sm:min-h-[246px]">
+        <div
+          aria-live="polite"
+          className="relative flex min-h-[228px] w-full flex-col items-center justify-center px-1 sm:min-h-[246px]"
+        >
           <AnimatePresence mode="wait">
             {phase === 'prompt' && (
               <motion.div
@@ -252,6 +236,7 @@ export function LittleThingsScene({ onContinue }: LittleThingsSceneProps) {
                 <motion.button
                   type="button"
                   onClick={handleTellMe}
+                  aria-label="Tell me — open the heart keepsake box"
                   whileTap={{ scale: 0.96 }}
                   className="mt-6 inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-full border border-[#FFF4F0]/80 px-7 py-3 font-sans text-[14.5px] font-semibold text-[#FFF4F0] shadow-md transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87]"
                   style={{
@@ -294,7 +279,7 @@ export function LittleThingsScene({ onContinue }: LittleThingsSceneProps) {
                   />
 
                   {/* Unboxed Scrapbook Number */}
-                  <span className="font-sans text-[11px] font-semibold tracking-[0.16em] text-[#D96B87]/80">
+                  <span className="font-sans text-[11px] font-semibold tracking-[0.16em] text-[#B84B69]">
                     {currentCard.indexLabel} / 05
                   </span>
 
@@ -307,7 +292,7 @@ export function LittleThingsScene({ onContinue }: LittleThingsSceneProps) {
                   </p>
 
                   {/* Gentle tap prompt */}
-                  <span className="font-sans text-[11.5px] font-medium tracking-wide text-[#D96B87]">
+                  <span className="font-sans text-[11.5px] font-semibold tracking-wide text-[#B84B69]">
                     {cardIndex < LITTLE_THINGS_CARDS.length - 1
                       ? 'Tap for the next little thing ♡'
                       : 'Tap to read the last note ♡'}
@@ -382,10 +367,10 @@ export function LittleThingsScene({ onContinue }: LittleThingsSceneProps) {
           {/* Soft pastel surface shadow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 bottom-0 z-0 h-5 rounded-full blur-md"
+            className="pointer-events-none absolute inset-x-1 -bottom-1 z-0 h-9 rounded-full"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(200,184,244,0.48) 0%, rgba(244,184,204,0.34) 60%, transparent 82%)',
+                'radial-gradient(ellipse at center, rgba(200,184,244,0.42) 0%, rgba(244,184,204,0.28) 54%, transparent 74%)',
             }}
           />
 
@@ -410,32 +395,29 @@ export function LittleThingsScene({ onContinue }: LittleThingsSceneProps) {
               exit={{ opacity: 0, y: 10 }}
               transition={{
                 duration: 0.65,
-                delay: prefersReducedMotion ? 0.15 : 0.55,
+                delay: prefersReducedMotion ? 0.1 : 0.3,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-6 -inset-y-3 rounded-full"
                   style={{
+                    '--anim-dur': '2.8s',
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.75) 0%, rgba(246,214,139,0.45) 60%, transparent 80%)',
-                  }}
-                  animate={{
-                    opacity: [0.55, 0.95, 0.55],
-                    scale: [0.96, 1.05, 0.96],
-                  }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                      'radial-gradient(circle, rgba(244,184,204,0.68) 0%, rgba(246,214,139,0.38) 52%, transparent 74%)',
+                  } as CSSProperties}
                 />
               )}
 
               <motion.button
                 type="button"
                 onClick={handleKeepSafeClick}
+                aria-label="Keep these memories safe — continue to photo scrapbook"
                 whileTap={{ scale: 0.97 }}
-                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87]"
+                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87] sm:px-8"
                 style={{
                   background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                   boxShadow:

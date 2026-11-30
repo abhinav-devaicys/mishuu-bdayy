@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 export type ChemistryKittyReaction =
   | 'waiting'
@@ -15,7 +16,6 @@ interface ChemistryKittyProps {
 }
 
 export function ChemistryKitty({ reaction }: ChemistryKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [blinkActive, setBlinkActive] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -131,19 +131,21 @@ export function ChemistryKitty({ reaction }: ChemistryKittyProps) {
               ? undefined
               : { y: [0, -3, 0] }
           }
-          transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 3.8, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
           className="relative h-[116px] w-[124px] sm:h-[130px] sm:w-[138px]"
         >
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <img
-                src={KITTY_IMAGE_SRC}
-                alt="Shy kitty reacting to the 30 March story reply"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_10px_18px_rgba(37,33,61,0.18)]"
-                draggable={false}
-              />
+          <div className="relative h-full w-full">
+            <SmoothImage
+              src={KITTY_IMAGE_SRC}
+              alt="Shy kitty reacting to the 30 March story reply"
+              wrapperClassName="h-full w-full rounded-2xl"
+              className="h-full w-full object-contain object-bottom select-none"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
+                  Kitty
+                </div>
+              }
+            />
 
               {/* Natural blinking overlay */}
               {!prefersReducedMotion && (
@@ -185,40 +187,40 @@ export function ChemistryKitty({ reaction }: ChemistryKittyProps) {
                 </>
               )}
 
-              {/* Warm rosy blush cheeks */}
+              {/* Warm rosy blush cheeks (radial gradient, zero blur filter) */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '41%',
-                  top: '59%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '40%',
+                  top: '58%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isSurprised ? 0.72 : hasRosyCheeks ? 0.58 : 0.14,
+                  opacity: isSurprised ? 0.9 : hasRosyCheeks ? 0.75 : 0.25,
                   scale: isSurprised ? 1.2 : 1,
                 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.45 }}
               />
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '70%',
-                  top: '60%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '69%',
+                  top: '59%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isSurprised ? 0.72 : hasRosyCheeks ? 0.58 : 0.14,
+                  opacity: isSurprised ? 0.9 : hasRosyCheeks ? 0.75 : 0.25,
                   scale: isSurprised ? 1.2 : 1,
                 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.45 }}
               />
 
               {/* Subtle tiny happy smile indicator when peeking back */}
@@ -240,12 +242,7 @@ export function ChemistryKitty({ reaction }: ChemistryKittyProps) {
                   />
                 </motion.svg>
               )}
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
-              Kitty
-            </div>
-          )}
+          </div>
         </motion.div>
       </motion.div>
     </div>

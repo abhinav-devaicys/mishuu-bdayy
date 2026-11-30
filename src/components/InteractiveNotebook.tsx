@@ -53,15 +53,15 @@ export function InteractiveNotebook({
         {/* Warm invitation glow before opening */}
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-2 rounded-2xl blur-lg"
+          className="pointer-events-none absolute -inset-5 rounded-3xl"
           animate={{
             opacity: isOpen ? 0.55 : showPromptHint ? 0.75 : 0.25,
-            scale: isOpen ? 1.15 : 1,
+            scale: isOpen ? 1.12 : 1,
           }}
           transition={{ duration: 0.6 }}
           style={{
             background:
-              'radial-gradient(circle, rgba(246,214,139,0.55) 0%, rgba(244,184,204,0.45) 60%, transparent 80%)',
+              'radial-gradient(circle, rgba(246,214,139,0.5) 0%, rgba(244,184,204,0.36) 50%, transparent 72%)',
           }}
         />
 
@@ -135,7 +135,6 @@ export function InteractiveNotebook({
                 height="24"
                 viewBox="0 0 24 24"
                 fill="#D96B87"
-                className="drop-shadow-[0_4px_10px_rgba(217,107,135,0.45)]"
               >
                 <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
               </svg>

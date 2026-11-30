@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 export type CafeKittyStage =
   | 'shy-first'
@@ -14,7 +15,6 @@ interface CafeDateKittyProps {
 }
 
 export function CafeDateKitty({ stage }: CafeDateKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -83,9 +83,9 @@ export function CafeDateKitty({ stage }: CafeDateKittyProps) {
       return { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const };
     }
     if (stage === 'pretend-bite') {
-      return { duration: 2.2, repeat: Infinity, ease: 'easeInOut' as const };
+      return { duration: 2.2, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' as const };
     }
-    return { duration: 3.8, repeat: Infinity, ease: 'easeInOut' as const };
+    return { duration: 3.8, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' as const };
   };
 
   return (
@@ -115,16 +115,18 @@ export function CafeDateKitty({ stage }: CafeDateKittyProps) {
         transition={getBodyTransition()}
       >
         <div className="relative h-[118px] w-[128px] sm:h-[132px] sm:w-[144px]">
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <img
-                src={KITTY_IMAGE_SRC}
-                alt="Kitty sitting across the café table on our first little date"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_10px_18px_rgba(37,33,61,0.16)]"
-                draggable={false}
-              />
+          <div className="relative h-full w-full">
+            <SmoothImage
+              src={KITTY_IMAGE_SRC}
+              alt="Kitty sitting across the café table on our first little date"
+              wrapperClassName="h-full w-full rounded-2xl"
+              className="h-full w-full object-contain object-bottom select-none"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
+                  Kitty
+                </div>
+              }
+            />
 
               {/* Soft natural blinking */}
               {!prefersReducedMotion && (
@@ -169,35 +171,35 @@ export function CafeDateKitty({ stage }: CafeDateKittyProps) {
               {/* Warm rosy blushing cheeks */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '41%',
-                  top: '59%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '40%',
+                  top: '58%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.8) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isDeepBlush ? 0.85 : isShyOrBlushing ? 0.52 : showOfferedHeart ? 0.62 : 0.28,
-                  scale: isDeepBlush ? 1.25 : 1.05,
+                  opacity: isDeepBlush ? 0.96 : isShyOrBlushing ? 0.62 : showOfferedHeart ? 0.72 : 0.36,
+                  scale: isDeepBlush ? 1.22 : 1.04,
                 }}
                 transition={{ duration: 0.4 }}
               />
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '70%',
-                  top: '60%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '69%',
+                  top: '59%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.8) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isDeepBlush ? 0.85 : isShyOrBlushing ? 0.52 : showOfferedHeart ? 0.62 : 0.28,
-                  scale: isDeepBlush ? 1.25 : 1.05,
+                  opacity: isDeepBlush ? 0.96 : isShyOrBlushing ? 0.62 : showOfferedHeart ? 0.72 : 0.36,
+                  scale: isDeepBlush ? 1.22 : 1.04,
                 }}
                 transition={{ duration: 0.4 }}
               />
@@ -249,7 +251,7 @@ export function CafeDateKitty({ stage }: CafeDateKittyProps) {
                     transition={
                       prefersReducedMotion
                         ? { duration: 0.3 }
-                        : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+                        : { duration: 2.8, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }
                     }
                     className="pointer-events-none absolute right-[8%] bottom-[16%] z-20"
                   >
@@ -258,19 +260,13 @@ export function CafeDateKitty({ stage }: CafeDateKittyProps) {
                       height="24"
                       viewBox="0 0 24 24"
                       fill="#D96B87"
-                      className="drop-shadow-[0_4px_10px_rgba(217,107,135,0.48)]"
                     >
                       <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
                     </svg>
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
-              Kitty
-            </div>
-          )}
+          </div>
         </div>
       </motion.div>
     </div>

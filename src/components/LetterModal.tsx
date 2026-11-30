@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 export interface ActiveLetterView {
@@ -17,15 +17,28 @@ interface LetterModalProps {
 
 export function LetterModal({ letter, onClose }: LetterModalProps) {
   const prefersReducedMotion = useReducedMotion();
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!letter) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') onCloseRef.current();
     };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [letter, onClose]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [letter]);
 
   return (
     <AnimatePresence>
@@ -39,7 +52,7 @@ export function LetterModal({ letter, onClose }: LetterModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#25213D]/35 px-5 py-6 backdrop-blur-md select-none"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#25213D]/72 px-5 py-6 select-none"
           onClick={onClose}
         >
           <div
@@ -91,7 +104,7 @@ export function LetterModal({ letter, onClose }: LetterModalProps) {
                 className="pointer-events-none absolute -top-2.5 left-1/2 h-4 w-16 -translate-x-1/2 -rotate-1 rounded-xs bg-[#F4B8CC]/80 shadow-2xs"
               />
 
-              <p className="font-sans text-[11px] font-semibold tracking-[0.06em] text-[#D96B87]">
+              <p className="font-sans text-[11px] font-semibold tracking-[0.06em] text-[#B84B69]">
                 {letter.title}
               </p>
 

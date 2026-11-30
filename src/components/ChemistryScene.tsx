@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChemistryKitty, type ChemistryKittyReaction } from './ChemistryKitty';
 import { ChemistryLabDesk } from './ChemistryLabDesk';
+import { SmoothImage } from './SmoothImage';
 import femaleKittyImg from '../../images (2).jpg';
 
 interface ChemistrySceneProps {
@@ -54,9 +55,15 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
 
   const prefersReducedMotion = useReducedMotion();
   const timersRef = useRef<number[]>([]);
+  const introReactionTimersRef = useRef<number[]>([]);
 
   const pushTimer = (id: number) => {
     timersRef.current.push(id);
+  };
+
+  const clearIntroReactionTimers = () => {
+    introReactionTimersRef.current.forEach((id) => window.clearTimeout(id));
+    introReactionTimersRef.current = [];
   };
 
   useEffect(() => {
@@ -82,21 +89,28 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
 
     // Pause briefly after the compliment appears, then start kitty reaction sequence
     if (!prefersReducedMotion) {
-      pushTimer(window.setTimeout(() => setKittyReaction('observing'), 5350));
-      pushTimer(window.setTimeout(() => setKittyReaction('shy-away'), 6450));
-      pushTimer(window.setTimeout(() => setKittyReaction('peek-smile'), 7950));
+      introReactionTimersRef.current.push(
+        window.setTimeout(() => setKittyReaction('observing'), 5350),
+        window.setTimeout(() => setKittyReaction('shy-away'), 6450),
+        window.setTimeout(() => setKittyReaction('peek-smile'), 7950),
+      );
     } else {
-      pushTimer(window.setTimeout(() => setKittyReaction('peek-smile'), 850));
+      introReactionTimersRef.current.push(
+        window.setTimeout(() => setKittyReaction('peek-smile'), 850),
+      );
     }
 
     return () => {
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
+      clearIntroReactionTimers();
     };
   }, [prefersReducedMotion]);
 
   const handleBondMolecules = () => {
     if (moleculesBonded || isTransitioningOut) return;
+    clearIntroReactionTimers();
+    setReplyVisible(true);
     setMoleculesBonded(true);
     setKittyReaction('surprised');
 
@@ -114,6 +128,7 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
   };
 
   const handleToggleSecretNote = () => {
+    clearIntroReactionTimers();
     setSecretNoteOpen((prev) => {
       const next = !prev;
       if (next) {
@@ -145,7 +160,7 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
   const showContinueButton = moleculesBonded && postStep >= 3 && !isTransitioningOut;
 
   return (
-    <main className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none">
+    <main className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] select-none sm:px-6">
       {/* Dreamy Pastel Chemistry Backdrop */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div
@@ -156,31 +171,25 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
           }}
         />
 
-        {/* Soft Blush & Lavender ambient glows */}
+        {/* Soft Blush & Lavender ambient glow (pure radial gradient) */}
         <div
-          className="absolute top-[16%] left-1/2 h-80 w-80 -translate-x-1/2 rounded-full blur-3xl"
+          className="absolute top-[12%] left-1/2 h-96 w-96 -translate-x-1/2 rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(244,184,204,0.34) 0%, rgba(200,184,244,0.24) 55%, transparent 78%)',
+              'radial-gradient(circle, rgba(244,184,204,0.32) 0%, rgba(200,184,244,0.22) 48%, transparent 72%)',
           }}
         />
 
-        {/* Floating heart-shaped bubbles */}
+        {/* Floating heart-shaped bubbles (GPU CSS keyframes) */}
         {FLOATING_HEART_BUBBLES.map((hb) => (
-          <motion.div
+          <div
             key={hb.id}
-            className="absolute"
-            style={{ left: hb.x, top: hb.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.4 }
-                : { opacity: [0.22, 0.58, 0.22], y: [0, -11, 0], rotate: [-6, 6, -6] }
-            }
-            transition={{
-              duration: hb.duration,
-              delay: hb.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
+            className="anim-gpu-heart absolute"
+            style={{
+              left: hb.x,
+              top: hb.y,
+              animationDuration: `${hb.duration}s`,
+              animationDelay: `${hb.delay}s`,
             }}
           >
             <svg width={hb.size} height={hb.size} viewBox="0 0 24 24" fill="none">
@@ -192,31 +201,25 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
                 strokeWidth="1.2"
               />
             </svg>
-          </motion.div>
+          </div>
         ))}
 
-        {/* Tiny sparkles */}
+        {/* Tiny sparkles (GPU CSS keyframes) */}
         {TINY_SPARKLES.map((sp) => (
-          <motion.div
+          <div
             key={sp.id}
-            className="absolute"
-            style={{ left: sp.x, top: sp.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.5 }
-                : { opacity: [0.2, 0.85, 0.2], scale: [0.85, 1.15, 0.85] }
-            }
-            transition={{
-              duration: sp.duration,
-              delay: sp.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
+            className="anim-gpu-twinkle absolute"
+            style={{
+              left: sp.x,
+              top: sp.y,
+              animationDuration: `${sp.duration}s`,
+              animationDelay: `${sp.delay}s`,
             }}
           >
             <svg width="9" height="9" viewBox="0 0 24 24" fill={sp.color}>
               <path d="M12 1.5L14.2 9.8L22.5 12L14.2 14.2L12 22.5L9.8 14.2L1.5 12L9.8 9.8L12 1.5Z" />
             </svg>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -231,11 +234,14 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
       >
         {/* Top Editorial Story Reveal */}
         <div className="flex w-full flex-col items-center pt-1 text-center">
-          <p className="font-sans text-[12px] font-medium tracking-[0.08em] text-[#25213D]/60">
+          <p className="font-sans text-[12px] font-medium tracking-[0.08em] text-[#25213D]/75">
             Chapter 3 · A Little Chemistry
           </p>
 
-          <div className="mt-2.5 flex min-h-[118px] w-full flex-col items-center justify-start px-1 sm:min-h-[128px]">
+          <div
+            aria-live="polite"
+            className="mt-2.5 flex min-h-[118px] w-full flex-col items-center justify-start px-1 sm:min-h-[128px]"
+          >
             <AnimatePresence mode="wait">
               {!moleculesBonded ? (
                 <motion.div
@@ -330,10 +336,10 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-2 rounded-3xl blur-lg"
+              className="pointer-events-none absolute -inset-4 rounded-3xl"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(244,184,204,0.45) 0%, rgba(200,184,244,0.3) 60%, transparent 82%)',
+                  'radial-gradient(circle, rgba(244,184,204,0.38) 0%, rgba(200,184,244,0.22) 55%, transparent 76%)',
               }}
             />
 
@@ -347,17 +353,18 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
             >
               {/* Story Preview Mini Header */}
               <div className="flex items-center gap-1.5 border-b border-[#25213D]/8 pb-1.5">
-                <img
+                <SmoothImage
                   src={femaleKittyImg}
                   alt="Mishuu story avatar"
-                  referrerPolicy="no-referrer"
-                  className="h-5 w-5 rounded-full border border-[#D96B87]/50 object-cover"
+                  wrapperClassName="h-5 w-5 shrink-0 overflow-hidden rounded-full border border-[#D96B87]/50"
+                  className="h-full w-full object-cover"
+                  fallback={<span className="text-[9px] font-semibold text-[#B84B69]">M</span>}
                 />
                 <div className="flex flex-col leading-none">
                   <span className="font-sans text-[10px] font-semibold text-[#25213D]">
                     Mishuu&apos;s story
                   </span>
-                  <span className="mt-0.5 font-sans text-[8.5px] font-medium text-[#25213D]/50">
+                  <span className="mt-0.5 font-sans text-[8.5px] font-medium text-[#25213D]/65">
                     30 March
                   </span>
                 </div>
@@ -417,26 +424,22 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-8 -inset-y-3 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.72) 0%, rgba(200,184,244,0.42) 60%, transparent 80%)',
+                      'radial-gradient(circle, rgba(244,184,204,0.6) 0%, rgba(200,184,244,0.32) 55%, transparent 76%)',
                   }}
-                  animate={{
-                    opacity: [0.5, 0.9, 0.5],
-                    scale: [0.96, 1.05, 0.96],
-                  }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                 />
               )}
 
               <motion.button
                 type="button"
                 onClick={handleContinueClick}
+                aria-label="Keep going, my love — continue to next chapter"
                 whileTap={{ scale: 0.97 }}
-                className="relative inline-flex min-h-[50px] cursor-pointer items-center justify-center rounded-full px-8 py-3 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87]"
+                className="relative inline-flex min-h-[50px] cursor-pointer items-center justify-center rounded-full px-7 py-3 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87] sm:px-8"
                 style={{
                   background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                   boxShadow:
@@ -486,7 +489,6 @@ export function ChemistryScene({ onContinue }: ChemistrySceneProps) {
                 height={heart.size}
                 viewBox="0 0 24 24"
                 fill={heart.color}
-                className="drop-shadow-[0_2px_8px_rgba(217,107,135,0.35)]"
               >
                 <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
               </svg>

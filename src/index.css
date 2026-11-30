@@ -33,6 +33,54 @@
   mask-image: radial-gradient(ellipse 68% 72% at 50% 49%, #000 56%, rgba(0, 0, 0, 0.72) 74%, transparent 96%);
 }
 
+@keyframes gpu-twinkle {
+  0%, 100% {
+    opacity: 0.28;
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translate3d(0, -5px, 0) scale(1.1);
+  }
+}
+
+@keyframes gpu-float-heart {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate3d(0, -10px, 0) rotate(4deg);
+  }
+}
+
+@keyframes gpu-soft-pulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale3d(0.97, 0.97, 1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale3d(1.04, 1.04, 1);
+  }
+}
+
+.anim-gpu-twinkle {
+  animation: gpu-twinkle var(--anim-dur, 4s) ease-in-out var(--anim-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.anim-gpu-heart {
+  animation: gpu-float-heart var(--anim-dur, 6s) ease-in-out var(--anim-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.anim-gpu-pulse {
+  animation: gpu-soft-pulse var(--anim-dur, 2.8s) ease-in-out var(--anim-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -40,5 +88,10 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.25s !important;
+  }
+  .anim-gpu-twinkle,
+  .anim-gpu-heart,
+  .anim-gpu-pulse {
+    animation: none !important;
   }
 }

@@ -39,22 +39,24 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
   const [notebookOpen, setNotebookOpen] = useState(false);
   const [isTransitioningOut, setIsTransitioningOut] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const introTimersRef = useRef<number[]>([]);
   const continueTimerRef = useRef<number | null>(null);
 
   // Gradual story reveal with gentle pauses between lines
   useEffect(() => {
     const delays = prefersReducedMotion
-      ? [120, 240, 360, 480, 600]
-      : [450, 1750, 3250, 4900, 6600];
+      ? [100, 200, 300, 400, 500]
+      : [400, 1650, 3050, 4600, 6200];
 
-    const timers = delays.map((ms, index) =>
+    introTimersRef.current = delays.map((ms, index) =>
       window.setTimeout(() => {
-        setVisibleLineCount(index + 1);
+        setVisibleLineCount((prev) => Math.max(prev, index + 1));
       }, ms),
     );
 
     return () => {
-      timers.forEach((t) => window.clearTimeout(t));
+      introTimersRef.current.forEach((t) => window.clearTimeout(t));
+      introTimersRef.current = [];
     };
   }, [prefersReducedMotion]);
 
@@ -68,6 +70,8 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
 
   const handleOpenNotebook = () => {
     if (notebookOpen || isTransitioningOut) return;
+    introTimersRef.current.forEach((t) => window.clearTimeout(t));
+    introTimersRef.current = [];
     setNotebookOpen(true);
     // Ensure remaining opening lines are readable once she opens the diary
     setVisibleLineCount(STORY_LINES.length);
@@ -94,7 +98,7 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
   const showNotebookHint = visibleLineCount >= 5 && !notebookOpen;
 
   return (
-    <main className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none">
+    <main className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-5 pt-[max(1.35rem,env(safe-area-inset-top))] pb-[max(1.4rem,env(safe-area-inset-bottom))] select-none sm:px-6">
       {/* Dreamy Warm Cream & Soft Lavender Classroom Backdrop */}
       <motion.div
         className="pointer-events-none absolute inset-0"
@@ -157,19 +161,19 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
           </div>
         </div>
 
-        {/* Gentle Diagonal Sunlight Beam */}
+        {/* Gentle Diagonal Sunlight Beam (pure linear gradient, no CSS blur) */}
         <div
-          className="absolute -top-10 left-[4%] h-[78%] w-[82%] origin-top-left -rotate-12 blur-2xl"
+          className="absolute -top-10 left-[4%] h-[78%] w-[82%] origin-top-left -rotate-12"
           style={{
             background:
-              'linear-gradient(135deg, rgba(246,214,139,0.44) 0%, rgba(255,244,240,0.26) 42%, transparent 78%)',
+              'linear-gradient(135deg, rgba(246,214,139,0.34) 0%, rgba(255,244,240,0.18) 42%, transparent 74%)',
           }}
         />
         <div
-          className="absolute top-[4%] left-[12%] h-[68%] w-[52%] origin-top-left -rotate-12 blur-xl"
+          className="absolute top-[4%] left-[12%] h-[68%] w-[52%] origin-top-left -rotate-12"
           style={{
             background:
-              'linear-gradient(135deg, rgba(246,214,139,0.26) 0%, rgba(244,184,204,0.12) 48%, transparent 80%)',
+              'linear-gradient(135deg, rgba(246,214,139,0.22) 0%, rgba(244,184,204,0.1) 48%, transparent 76%)',
           }}
         />
 
@@ -182,7 +186,7 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
           <motion.div
             className="flex flex-col items-center"
             animate={prefersReducedMotion ? undefined : { y: [0, -1.5, 0] }}
-            transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 4.8, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
           >
             {/* Student silhouette (head + shoulders + notebook on desk) */}
             <div className="relative -mb-1 flex flex-col items-center">
@@ -200,7 +204,7 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
           <motion.div
             className="mb-4 flex flex-col items-center opacity-75"
             animate={prefersReducedMotion ? undefined : { y: [0, -1.2, 0] }}
-            transition={{ duration: 5.4, delay: 0.7, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 5.4, delay: 0.7, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
           >
             <div className="relative -mb-1 flex flex-col items-center">
               <div className="h-5 w-5 rounded-full bg-[#CBBCEB]" />
@@ -217,7 +221,7 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
           <motion.div
             className="flex flex-col items-center"
             animate={prefersReducedMotion ? undefined : { y: [0, -1.5, 0] }}
-            transition={{ duration: 5.1, delay: 1.2, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 5.1, delay: 1.2, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
           >
             <div className="relative -mb-1 flex flex-col items-center">
               <div className="h-6 w-6 rounded-full bg-[#B4A3DF]" />
@@ -231,33 +235,19 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
           </motion.div>
         </div>
 
-        {/* Tiny Floating Sunlit Dust Particles */}
+        {/* Tiny Floating Sunlit Dust Particles (GPU CSS keyframes) */}
         {DUST_MOTES.map((mote) => (
-          <motion.span
+          <span
             key={mote.id}
-            className="absolute rounded-full"
+            className="anim-gpu-twinkle absolute rounded-full"
             style={{
               left: mote.x,
               top: mote.y,
               width: mote.size,
               height: mote.size,
               backgroundColor: '#F6D68B',
-              boxShadow: '0 0 8px rgba(246, 214, 139, 0.75)',
-            }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.45 }
-                : {
-                    opacity: [0.15, 0.72, 0.2],
-                    y: [0, -14, 0],
-                    x: [0, 5, -3, 0],
-                  }
-            }
-            transition={{
-              duration: mote.duration,
-              delay: mote.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
+              animationDuration: `${mote.duration}s`,
+              animationDelay: `${mote.delay}s`,
             }}
           />
         ))}
@@ -277,8 +267,8 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
           <motion.p
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="font-sans text-[12px] font-medium tracking-[0.08em] text-[#25213D]/60"
+            transition={{ duration: 0.6 }}
+            className="font-sans text-[12px] font-medium tracking-[0.08em] text-[#25213D]/75"
           >
             Chapter 1 · Where It All Began
           </motion.p>
@@ -399,28 +389,19 @@ export function TuitionClassroomScene({ onContinue }: TuitionClassroomSceneProps
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               transition={{
-                duration: 0.65,
-                delay: prefersReducedMotion ? 0.15 : 0.85,
+                duration: 0.55,
+                delay: prefersReducedMotion ? 0.05 : 0.45,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-8 -inset-y-3 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.7) 0%, rgba(200,184,244,0.4) 60%, transparent 80%)',
-                  }}
-                  animate={{
-                    opacity: [0.5, 0.9, 0.5],
-                    scale: [0.96, 1.05, 0.96],
-                  }}
-                  transition={{
-                    duration: 2.8,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
+                      'radial-gradient(circle, rgba(244,184,204,0.58) 0%, rgba(200,184,244,0.32) 55%, transparent 76%)',
                   }}
                 />
               )}

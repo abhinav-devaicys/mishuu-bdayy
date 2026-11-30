@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 export type FinalKittyPose =
   | 'walking'
@@ -27,7 +28,6 @@ export function FinalForeverKitty({
   showEnvelope = true,
   compact = false,
 }: FinalForeverKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -121,7 +121,7 @@ export function FinalForeverKitty({
             transition={{
               duration: 2.8,
               delay: h.delay,
-              repeat: Infinity,
+              repeat: prefersReducedMotion ? 0 : Infinity,
               repeatDelay: 0.6,
               ease: 'easeOut',
             }}
@@ -181,21 +181,23 @@ export function FinalForeverKitty({
           pose === 'walking'
             ? { duration: 1.25, ease: [0.22, 1, 0.36, 1] }
             : pose === 'celebrating' || pose === 'waving'
-              ? { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
+              ? { duration: 2.6, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }
               : { duration: 1.1, ease: [0.22, 1, 0.36, 1] }
         }
       >
         <div className={`relative ${sizeClass}`}>
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <img
-                src={KITTY_IMAGE_SRC}
-                alt="Kitty holding a special birthday letter for Mishuu"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.42)]"
-                draggable={false}
-              />
+          <div className="relative h-full w-full">
+            <SmoothImage
+              src={KITTY_IMAGE_SRC}
+              alt="Kitty holding a special birthday letter for Mishuu"
+              wrapperClassName="h-full w-full rounded-2xl"
+              className="h-full w-full object-contain object-bottom select-none"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/15 text-xs text-[#FFF4F0]">
+                  Kitty
+                </div>
+              }
+            />
 
               {/* Eye Blinking / Happy Closed Eyes */}
               {!prefersReducedMotion && !eyesClosed && (
@@ -285,31 +287,31 @@ export function FinalForeverKitty({
                 </>
               )}
 
-              {/* Warm Blush Cheeks */}
+              {/* Warm Blush Cheeks (radial gradient, zero blur filter) */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[2.5px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '41%',
-                  top: '59%',
-                  width: '13%',
-                  height: '7.5%',
-                  backgroundColor: '#D96B87',
+                  left: '40%',
+                  top: '58%',
+                  width: '15%',
+                  height: '9.5%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
-                animate={{ opacity: intenseBlush ? 0.82 : 0.4 }}
+                animate={{ opacity: intenseBlush ? 0.95 : 0.55 }}
                 transition={{ duration: 0.4 }}
               />
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[2.5px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '70%',
-                  top: '60%',
-                  width: '13%',
-                  height: '7.5%',
-                  backgroundColor: '#D96B87',
+                  left: '69%',
+                  top: '59%',
+                  width: '15%',
+                  height: '9.5%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
-                animate={{ opacity: intenseBlush ? 0.82 : 0.4 }}
+                animate={{ opacity: intenseBlush ? 0.95 : 0.55 }}
                 transition={{ duration: 0.4 }}
               />
 
@@ -327,7 +329,7 @@ export function FinalForeverKitty({
                   }
                   transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <svg width="34" height="26" viewBox="0 0 36 28" className="drop-shadow-md">
+                  <svg width="34" height="26" viewBox="0 0 36 28">
                     <rect
                       x="1.5"
                       y="2.5"
@@ -366,12 +368,12 @@ export function FinalForeverKitty({
                   }
                   transition={{
                     duration: 1.5,
-                    repeat: Infinity,
+                    repeat: prefersReducedMotion ? 0 : Infinity,
                     repeatDelay: 0.3,
                     ease: 'easeInOut',
                   }}
                 >
-                  <svg width="28" height="28" viewBox="0 0 32 32" className="drop-shadow-sm">
+                  <svg width="28" height="28" viewBox="0 0 32 32">
                     <path
                       d="M8 26 C6 19, 10 10, 17 8 C22 7, 25 11, 24 16 C23 21, 18 27, 11 28 Z"
                       fill="#D9CFCB"
@@ -385,12 +387,7 @@ export function FinalForeverKitty({
                   </svg>
                 </motion.div>
               )}
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/15 text-xs text-[#FFF4F0]">
-              Kitty
-            </div>
-          )}
+          </div>
         </div>
       </motion.div>
     </div>

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { SCRAPBOOK_PHOTOS } from '../data/scrapbookPhotos';
 import { ScrapbookKitty, type ScrapbookKittyMood } from './ScrapbookKitty';
 import { ScrapbookLightbox } from './ScrapbookLightbox';
+import { SmoothImage } from './SmoothImage';
 
 interface ScrapbookSceneProps {
   onContinue: () => void;
@@ -43,20 +44,20 @@ export function ScrapbookScene({ onContinue }: ScrapbookSceneProps) {
     };
   }, []);
 
-  const handleOpenPhoto = (index: number) => {
+  const handleOpenPhoto = useCallback((index: number) => {
     setSelectedIndex(index);
     setKittyMood('viewing-photo');
-  };
+  }, []);
 
-  const handleSelectPhotoIndex = (index: number) => {
+  const handleSelectPhotoIndex = useCallback((index: number) => {
     setSelectedIndex(index);
     setKittyMood('swiped');
-  };
+  }, []);
 
-  const handleCloseLightbox = () => {
+  const handleCloseLightbox = useCallback(() => {
     setSelectedIndex(null);
     setKittyMood('idle');
-  };
+  }, []);
 
   const handleContinueClick = () => {
     if (isTransitioningOut) return;
@@ -94,37 +95,31 @@ export function ScrapbookScene({ onContinue }: ScrapbookSceneProps) {
           }}
         />
 
-        {/* Warm ambient center wash */}
+        {/* Warm ambient center wash (pure radial gradient, no blur filter) */}
         <div
-          className="absolute top-1/3 left-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+          className="absolute top-1/3 left-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(246,214,139,0.34) 0%, rgba(244,184,204,0.28) 58%, transparent 82%)',
+              'radial-gradient(circle, rgba(246,214,139,0.32) 0%, rgba(244,184,204,0.24) 48%, transparent 72%)',
           }}
         />
 
-        {/* Tiny decorative hearts */}
+        {/* Tiny decorative hearts (GPU CSS animation) */}
         {DECORATIVE_HEARTS.map((heart) => (
-          <motion.div
+          <div
             key={heart.id}
-            className="absolute"
-            style={{ left: heart.x, top: heart.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.4 }
-                : { opacity: [0.22, 0.62, 0.22], y: [0, -8, 0] }
-            }
-            transition={{
-              duration: heart.duration,
-              delay: heart.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+            className={`absolute ${prefersReducedMotion ? 'opacity-40' : 'anim-gpu-heart'}`}
+            style={{
+              left: heart.x,
+              top: heart.y,
+              '--anim-dur': `${heart.duration}s`,
+              '--anim-delay': `${heart.delay}s`,
+            } as CSSProperties}
           >
             <svg width={heart.size} height={heart.size} viewBox="0 0 24 24" fill={heart.color}>
               <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
             </svg>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -140,7 +135,7 @@ export function ScrapbookScene({ onContinue }: ScrapbookSceneProps) {
         {/* Header Row with Title + Cute Kitty Reaction */}
         <header className="flex w-full items-end justify-between gap-2 pt-1 pb-5">
           <div className="flex flex-1 flex-col items-start text-left">
-            <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/65">
+            <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/75">
               OUR LITTLE PHOTO SCRAPBOOK
             </p>
             <h1
@@ -149,7 +144,7 @@ export function ScrapbookScene({ onContinue }: ScrapbookSceneProps) {
             >
               “A few moments I wish I could keep forever…”
             </h1>
-            <p className="mt-1.5 font-sans text-[12px] font-medium text-[#D96B87]/85">
+            <p className="mt-1.5 font-sans text-[12px] font-semibold text-[#B84B69]">
               Tap any photo to open it ♡
             </p>
           </div>
@@ -198,16 +193,20 @@ export function ScrapbookScene({ onContinue }: ScrapbookSceneProps) {
                   {/* Photo Frame or Heart Placeholder */}
                   <div className="relative flex aspect-[4/4.1] w-full items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-[#FFF4F0] via-[#FDEAF1] to-[#EFE5FA]">
                     {hasImage ? (
-                      <img
-                        src={photo.imageSrc}
+                      <SmoothImage
+                        src={photo.imageSrc!}
                         alt={photo.caption}
                         loading="lazy"
-                        referrerPolicy="no-referrer"
+                        style={
+                          photo.objectPosition
+                            ? { objectPosition: photo.objectPosition }
+                            : undefined
+                        }
                         onError={() =>
                           setBrokenImages((prev) => ({ ...prev, [photo.id]: true }))
                         }
+                        wrapperClassName="h-full w-full"
                         className="h-full w-full object-cover select-none transition-transform duration-300 group-hover:scale-[1.03]"
-                        draggable={false}
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center border border-dashed border-[#D96B87]/35 p-2 text-center">
@@ -222,7 +221,7 @@ export function ScrapbookScene({ onContinue }: ScrapbookSceneProps) {
                         >
                           <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
                         </svg>
-                        <span className="font-sans text-[10px] font-medium text-[#25213D]/55">
+                        <span className="font-sans text-[10px] font-medium text-[#25213D]/68">
                           {photo.id}
                         </span>
                       </div>
@@ -238,7 +237,7 @@ export function ScrapbookScene({ onContinue }: ScrapbookSceneProps) {
                       “{photo.caption}”
                     </p>
                     {photo.date && (
-                      <span className="mt-1 font-sans text-[10px] font-semibold tracking-[0.1em] text-[#D96B87]/75">
+                      <span className="mt-1 font-sans text-[10px] font-semibold tracking-[0.1em] text-[#B84B69]">
                         {photo.date}
                       </span>
                     )}
@@ -262,26 +261,23 @@ export function ScrapbookScene({ onContinue }: ScrapbookSceneProps) {
 
           <div className="relative mt-6 flex w-full justify-center">
             {!prefersReducedMotion && (
-              <motion.span
+              <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-12 -inset-y-1 rounded-full blur-xl"
+                className="anim-gpu-pulse pointer-events-none absolute inset-x-6 -inset-y-3 rounded-full"
                 style={{
+                  '--anim-dur': '2.8s',
                   background:
-                    'radial-gradient(circle, rgba(244,184,204,0.72) 0%, rgba(246,214,139,0.42) 60%, transparent 80%)',
-                }}
-                animate={{
-                  opacity: [0.55, 0.9, 0.55],
-                  scale: [0.96, 1.04, 0.96],
-                }}
-                transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                    'radial-gradient(circle, rgba(244,184,204,0.68) 0%, rgba(246,214,139,0.38) 52%, transparent 74%)',
+                } as CSSProperties}
               />
             )}
 
             <motion.button
               type="button"
               onClick={handleContinueClick}
+              aria-label="Keep these memories close — continue to little letters"
               whileTap={{ scale: 0.97 }}
-              className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87]"
+              className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87] sm:px-8"
               style={{
                 background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                 boxShadow:

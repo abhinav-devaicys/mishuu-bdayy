@@ -29,15 +29,15 @@ export function HeartKeepsakeBox({ isOpen, isHugged }: HeartKeepsakeBoxProps) {
       {/* Warm keepsake glow */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-3 rounded-full blur-lg"
+        className="pointer-events-none absolute -inset-6 rounded-full"
         animate={{
           opacity: isOpen ? 0.82 : 0.42,
-          scale: isOpen ? 1.15 : 1,
+          scale: isOpen ? 1.12 : 1,
         }}
         transition={{ duration: 0.6 }}
         style={{
           background:
-            'radial-gradient(circle, rgba(246,214,139,0.62) 0%, rgba(244,184,204,0.45) 58%, transparent 82%)',
+            'radial-gradient(circle, rgba(246,214,139,0.56) 0%, rgba(244,184,204,0.36) 48%, transparent 72%)',
         }}
       />
 
@@ -60,7 +60,7 @@ export function HeartKeepsakeBox({ isOpen, isHugged }: HeartKeepsakeBoxProps) {
             transition={{
               duration: heart.duration,
               delay: heart.delay,
-              repeat: Infinity,
+              repeat: prefersReducedMotion ? 0 : Infinity,
               repeatDelay: 0.9,
               ease: 'easeOut',
             }}
@@ -76,7 +76,7 @@ export function HeartKeepsakeBox({ isOpen, isHugged }: HeartKeepsakeBoxProps) {
         {/* Base Box Body (3D Heart Silhouette) */}
         <svg
           viewBox="0 0 96 88"
-          className="relative z-10 h-full w-full drop-shadow-[0_10px_18px_rgba(37,33,61,0.16)]"
+          className="relative z-10 h-full w-full"
           aria-label="Heart-shaped keepsake box"
         >
           <defs>
@@ -116,7 +116,7 @@ export function HeartKeepsakeBox({ isOpen, isHugged }: HeartKeepsakeBoxProps) {
         <motion.svg
           viewBox="0 0 96 88"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 h-full w-full drop-shadow-sm"
+          className="pointer-events-none absolute inset-0 z-20 h-full w-full"
           style={{ transformOrigin: '24% 22%' }}
           initial={false}
           animate={

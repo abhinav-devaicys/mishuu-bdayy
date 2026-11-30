@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react';
 import type { ScrapbookPhotoItem } from '../data/scrapbookPhotos';
+import { SmoothImage } from './SmoothImage';
 
 interface ScrapbookLightboxProps {
   photos: ScrapbookPhotoItem[];
@@ -27,23 +28,36 @@ export function ScrapbookLightbox({
 
   const isOpen = activeIndex !== null && photos[activeIndex] !== undefined;
   const activePhoto = isOpen ? photos[activeIndex] : null;
+  const onCloseRef = useRef(onClose);
+  const onSelectIndexRef = useRef(onSelectIndex);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    onSelectIndexRef.current = onSelectIndex;
+  }, [onClose, onSelectIndex]);
 
   useEffect(() => {
     if (!isOpen) return;
 
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') onCloseRef.current();
       if (event.key === 'ArrowRight' && activeIndex !== null) {
-        onSelectIndex((activeIndex + 1) % photos.length);
+        onSelectIndexRef.current((activeIndex + 1) % photos.length);
       }
       if (event.key === 'ArrowLeft' && activeIndex !== null) {
-        onSelectIndex((activeIndex - 1 + photos.length) % photos.length);
+        onSelectIndexRef.current((activeIndex - 1 + photos.length) % photos.length);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, activeIndex, photos.length, onClose, onSelectIndex]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, activeIndex, photos.length]);
 
   const handlePrev = () => {
     if (activeIndex === null) return;
@@ -75,7 +89,7 @@ export function ScrapbookLightbox({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.28 }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#25213D]/45 px-5 py-6 backdrop-blur-md select-none"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#25213D]/78 px-5 py-6 select-none"
           onClick={onClose}
         >
           {/* Subtle floating hearts when a Polaroid opens */}
@@ -95,7 +109,7 @@ export function ScrapbookLightbox({
                   transition={{
                     duration: heart.duration,
                     delay: heart.delay,
-                    repeat: Infinity,
+                    repeat: prefersReducedMotion ? 0 : Infinity,
                     ease: 'easeOut',
                   }}
                   className="absolute"
@@ -154,15 +168,14 @@ export function ScrapbookLightbox({
             {/* Photograph or Heart Placeholder */}
             <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#FFF4F0] via-[#FDEAF1] to-[#EFE5FA]">
               {activePhoto.imageSrc && !brokenIds[activePhoto.id] ? (
-                <img
+                <SmoothImage
                   src={activePhoto.imageSrc}
                   alt={activePhoto.caption}
-                  referrerPolicy="no-referrer"
                   onError={() =>
                     setBrokenIds((prev) => ({ ...prev, [activePhoto.id]: true }))
                   }
+                  wrapperClassName="w-full"
                   className="max-h-[48dvh] w-full object-contain select-none"
-                  draggable={false}
                 />
               ) : (
                 <div className="flex aspect-[4/4] w-full flex-col items-center justify-center border border-dashed border-[#D96B87]/35 p-6 text-center">
@@ -177,10 +190,10 @@ export function ScrapbookLightbox({
                   >
                     <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
                   </svg>
-                  <p className="font-serif text-base font-semibold italic text-[#D96B87]">
+                  <p className="font-serif text-base font-semibold italic text-[#B84B69]">
                     Waiting for our photo ♡
                   </p>
-                  <p className="mt-1 font-sans text-[11px] font-medium tracking-wide text-[#25213D]/50">
+                  <p className="mt-1 font-sans text-[11px] font-medium tracking-wide text-[#25213D]/68">
                     {activePhoto.id}
                   </p>
                 </div>
@@ -196,7 +209,7 @@ export function ScrapbookLightbox({
                 “{activePhoto.caption}”
               </p>
               {activePhoto.date && (
-                <span className="mt-1.5 font-sans text-[11px] font-semibold tracking-[0.12em] text-[#D96B87]/80">
+                <span className="mt-1.5 font-sans text-[11px] font-semibold tracking-[0.12em] text-[#B84B69]">
                   {activePhoto.date}
                 </span>
               )}

@@ -18,6 +18,7 @@ const SURROUNDING_HEARTS = [
 ];
 
 export function KittyCharacter({ stage }: KittyCharacterProps) {
+  const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const isRevealed = stage === 'revealed';
@@ -25,21 +26,21 @@ export function KittyCharacter({ stage }: KittyCharacterProps) {
 
   return (
     <div className="relative flex items-center justify-center">
-      {/* Warm romantic moonlight aura behind kitty in Midnight Violet scene */}
+      {/* Warm romantic moonlight aura behind kitty (pure radial gradient, no CSS blur) */}
       <motion.div
-        className="pointer-events-none absolute rounded-full blur-2xl"
+        className="pointer-events-none absolute rounded-full"
         initial={false}
         animate={{
           opacity: isRevealed ? 0.85 : isOpening ? 0.6 : 0.4,
           scale: isRevealed ? 1.24 : 0.95,
         }}
-        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
         style={{
-          width: '240px',
-          height: '240px',
+          width: '280px',
+          height: '280px',
           background: isRevealed
-            ? 'radial-gradient(circle, rgba(244,184,204,0.42) 0%, rgba(200,184,244,0.28) 48%, rgba(246,214,139,0.14) 70%, transparent 84%)'
-            : 'radial-gradient(circle, rgba(244,184,204,0.38) 0%, rgba(246,214,139,0.24) 55%, transparent 78%)',
+            ? 'radial-gradient(circle, rgba(244,184,204,0.38) 0%, rgba(200,184,244,0.22) 44%, rgba(246,214,139,0.1) 64%, transparent 76%)'
+            : 'radial-gradient(circle, rgba(244,184,204,0.32) 0%, rgba(246,214,139,0.18) 50%, transparent 74%)',
         }}
       />
 
@@ -135,45 +136,44 @@ export function KittyCharacter({ stage }: KittyCharacterProps) {
         >
           {/* Soft glowing highlight behind the offered tulip bouquet on the left */}
           {isRevealed && (
-            <motion.div
-              className="pointer-events-none absolute left-[4%] top-[36%] z-0 h-16 w-16 rounded-full blur-md"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={
-                prefersReducedMotion
-                  ? { opacity: 0.55, scale: 1 }
-                  : { opacity: [0.4, 0.85, 0.4], scale: [0.9, 1.25, 0.9] }
-              }
-              transition={{
-                duration: 2.8,
-                delay: 0.4,
-                repeat: prefersReducedMotion ? 0 : Infinity,
-                ease: 'easeInOut',
-              }}
+            <div
+              className="anim-gpu-pulse pointer-events-none absolute left-[2%] top-[34%] z-0 h-20 w-20 rounded-full"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(246,214,139,0.72) 0%, rgba(244,184,204,0.52) 55%, transparent 78%)',
+                  'radial-gradient(circle, rgba(246,214,139,0.58) 0%, rgba(244,184,204,0.36) 48%, transparent 72%)',
               }}
             />
           )}
 
           <div className="relative flex h-44 w-48 items-center justify-center sm:h-52 sm:w-56">
             {!imageError ? (
-              <motion.img
-                src={KITTY_IMAGE_SRC}
-                alt="Cute kitty with a pink bow holding a bouquet of pink tulips for Mishuu"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                initial={false}
-                animate={{
-                  scale: isRevealed ? 1.08 : 1,
-                }}
-                transition={{
-                  duration: 1.2,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className="relative z-10 h-full w-full object-contain object-center select-none drop-shadow-[0_14px_24px_rgba(37,33,61,0.22)]"
-                draggable={false}
-              />
+              <>
+                {!imageLoaded && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-6 rounded-full bg-[#F4B8CC]/20"
+                  />
+                )}
+                <motion.img
+                  src={KITTY_IMAGE_SRC}
+                  alt="Cute kitty with a pink bow holding a bouquet of pink tulips for Mishuu"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onLoad={() => setImageLoaded(true)}
+                  onError={() => setImageError(true)}
+                  initial={false}
+                  animate={{
+                    scale: isRevealed ? 1.08 : 1,
+                    opacity: imageLoaded ? 1 : 0,
+                  }}
+                  transition={{
+                    duration: 0.55,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="relative z-10 h-full w-full object-contain object-center select-none"
+                  draggable={false}
+                />
+              </>
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center rounded-3xl bg-gradient-to-b from-[#FFF4F0] to-[#F4B8CC]/40 p-4 text-center">
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="#D96B87" aria-hidden="true">

@@ -31,7 +31,7 @@ export function MemoryGiftBox({
           y: showTapHint && !isOpen ? 0 : 4,
         }}
         transition={{ duration: 0.4 }}
-        className="pointer-events-none mb-2 font-sans text-[11px] font-medium tracking-wide text-[#D96B87]"
+        className="pointer-events-none mb-2 font-sans text-[11px] font-semibold tracking-wide text-[#B84B69]"
       >
         Tap the gift
       </motion.span>
@@ -98,8 +98,8 @@ export function MemoryGiftBox({
               }
               transition={{
                 duration: 4.0,
-                delay: 2.1,
-                repeat: Infinity,
+                delay: prefersReducedMotion ? 0 : 2.1,
+                repeat: prefersReducedMotion ? 0 : Infinity,
                 ease: 'easeInOut',
               }}
               className="relative flex flex-col items-center"
@@ -108,10 +108,10 @@ export function MemoryGiftBox({
               {/* Soft golden-pink helium balloon glow */}
               <div
                 aria-hidden="true"
-                className="absolute -inset-3 top-0 bottom-14 rounded-full blur-md"
+                className="absolute -inset-6 top-0 bottom-12 rounded-full"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(246,214,139,0.62) 0%, rgba(244,184,204,0.45) 58%, transparent 82%)',
+                    'radial-gradient(circle, rgba(246,214,139,0.54) 0%, rgba(244,184,204,0.38) 48%, transparent 72%)',
                 }}
               />
 
@@ -121,7 +121,7 @@ export function MemoryGiftBox({
                   width="76"
                   height="72"
                   viewBox="0 0 72 68"
-                  className="relative drop-shadow-[0_12px_20px_rgba(217,107,135,0.42)]"
+                  className="relative"
                 >
                   <defs>
                     <radialGradient id="usBalloonGrad" cx="34%" cy="26%" r="74%">
@@ -156,7 +156,10 @@ export function MemoryGiftBox({
                   />
                 </svg>
 
-                <span className="absolute pb-2.5 font-serif text-[15px] font-bold italic tracking-tight text-[#25213D] drop-shadow-[0_1px_2px_rgba(255,244,240,0.85)]">
+                <span
+                  className="absolute pb-2.5 font-serif text-[15px] font-bold italic tracking-tight text-[#25213D]"
+                  style={{ textShadow: '0 1px 2px rgba(255, 244, 240, 0.85)' }}
+                >
                   Us ♡
                 </span>
               </div>
@@ -206,15 +209,15 @@ export function MemoryGiftBox({
           {/* Warm gift glow */}
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-2 rounded-3xl blur-lg"
+            className="pointer-events-none absolute -inset-5 rounded-3xl"
             animate={{
               opacity: isOpen ? 0.85 : showTapHint ? 0.78 : 0.42,
-              scale: isOpen ? 1.2 : 1,
+              scale: isOpen ? 1.15 : 1,
             }}
             transition={{ duration: 0.6 }}
             style={{
               background:
-                'radial-gradient(circle, rgba(246,214,139,0.68) 0%, rgba(244,184,204,0.48) 58%, transparent 82%)',
+                'radial-gradient(circle, rgba(246,214,139,0.58) 0%, rgba(244,184,204,0.38) 50%, transparent 72%)',
             }}
           />
 
@@ -268,8 +271,10 @@ export function MemoryGiftBox({
             {isOpen && (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-1 top-0 h-4 blur-xs"
-                style={{ backgroundColor: 'rgba(255, 244, 240, 0.85)' }}
+                className="pointer-events-none absolute inset-x-1 top-0 h-5"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(255, 244, 240, 0.85) 0%, transparent 100%)',
+                }}
               />
             )}
           </div>

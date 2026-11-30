@@ -10,18 +10,18 @@ interface CakeCelebrationSceneProps {
 type CakeStage = 'candles' | 'wish-revealed' | 'ready-to-cut' | 'final-message';
 
 const NIGHT_STARS = [
-  { id: 'ncs1', x: '11%', y: '10%', size: 10, delay: 0.2, duration: 4.0, color: '#F6D68B' },
-  { id: 'ncs2', x: '86%', y: '12%', size: 11, delay: 0.9, duration: 4.4, color: '#FFF4F0' },
-  { id: 'ncs3', x: '20%', y: '24%', size: 8, delay: 1.4, duration: 3.8, color: '#F4B8CC' },
-  { id: 'ncs4', x: '80%', y: '28%', size: 9, delay: 0.6, duration: 4.2, color: '#F6D68B' },
-  { id: 'ncs5', x: '10%', y: '62%', size: 8, delay: 1.7, duration: 4.1, color: '#C8B8F4' },
-  { id: 'ncs6', x: '89%', y: '58%', size: 9, delay: 1.1, duration: 4.5, color: '#F4B8CC' },
+  { id: 'ncs1', x: '11%', y: '10%', size: 10, delay: '0.2s', duration: '4.0s', color: '#F6D68B' },
+  { id: 'ncs2', x: '86%', y: '12%', size: 11, delay: '0.9s', duration: '4.4s', color: '#FFF4F0' },
+  { id: 'ncs3', x: '20%', y: '24%', size: 8, delay: '1.4s', duration: '3.8s', color: '#F4B8CC' },
+  { id: 'ncs4', x: '80%', y: '28%', size: 9, delay: '0.6s', duration: '4.2s', color: '#F6D68B' },
+  { id: 'ncs5', x: '10%', y: '62%', size: 8, delay: '1.7s', duration: '4.1s', color: '#C8B8F4' },
+  { id: 'ncs6', x: '89%', y: '58%', size: 9, delay: '1.1s', duration: '4.5s', color: '#F4B8CC' },
 ];
 
 const NIGHT_HEARTS = [
-  { id: 'nch1', x: '14%', y: '38%', size: 12, delay: 0.4, duration: 5.5, color: '#F4B8CC' },
-  { id: 'nch2', x: '84%', y: '44%', size: 13, delay: 1.2, duration: 5.8, color: '#D96B87' },
-  { id: 'nch3', x: '22%', y: '76%', size: 11, delay: 1.8, duration: 5.2, color: '#F6D68B' },
+  { id: 'nch1', x: '14%', y: '38%', size: 12, delay: '0.4s', duration: '5.5s', color: '#F4B8CC' },
+  { id: 'nch2', x: '84%', y: '44%', size: 13, delay: '1.2s', duration: '5.8s', color: '#D96B87' },
+  { id: 'nch3', x: '22%', y: '76%', size: 11, delay: '1.8s', duration: '5.2s', color: '#F6D68B' },
 ];
 
 const WISH_SPARKLES = [
@@ -171,40 +171,30 @@ export function CakeCelebrationScene({ onContinue }: CakeCelebrationSceneProps) 
           }}
         />
 
-        {/* Soft blush-pink & champagne-gold horizon aura */}
+        {/* Soft blush-pink & champagne-gold horizon aura (pure radial gradient, no CSS blur) */}
         <motion.div
-          className="absolute top-[52%] left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.45 }
-              : {
-                  opacity: wishGlowActive ? [0.55, 0.95, 0.65] : [0.35, 0.56, 0.35],
-                  scale: wishGlowActive ? [1, 1.2, 1.05] : [0.96, 1.04, 0.96],
-                }
-          }
-          transition={{ duration: wishGlowActive ? 1.4 : 4.8, repeat: wishGlowActive ? 0 : Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute top-[52%] left-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full"
+          animate={{
+            opacity: wishGlowActive ? 0.92 : 0.48,
+            scale: wishGlowActive ? 1.16 : 1,
+          }}
+          transition={{ duration: 0.9, ease: 'easeInOut' }}
           style={{
             background:
-              'radial-gradient(circle, rgba(246,214,139,0.34) 0%, rgba(244,184,204,0.22) 55%, transparent 80%)',
+              'radial-gradient(circle, rgba(246,214,139,0.28) 0%, rgba(244,184,204,0.18) 46%, transparent 72%)',
           }}
         />
 
-        {/* Subtle floating stars */}
+        {/* Subtle floating stars (GPU CSS keyframes) */}
         {NIGHT_STARS.map((star) => (
-          <motion.div
+          <div
             key={star.id}
-            className="absolute"
-            style={{ left: star.x, top: star.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.55 }
-                : { opacity: [0.28, 0.92, 0.28], y: [0, -5, 0], scale: [0.9, 1.12, 0.9] }
-            }
-            transition={{
-              duration: star.duration,
-              delay: star.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
+            className={`absolute ${prefersReducedMotion ? 'opacity-60' : 'anim-gpu-twinkle'}`}
+            style={{
+              left: star.x,
+              top: star.y,
+              animationDuration: star.duration,
+              animationDelay: star.delay,
             }}
           >
             <svg width={star.size} height={star.size} viewBox="0 0 24 24" fill="none">
@@ -214,31 +204,25 @@ export function CakeCelebrationScene({ onContinue }: CakeCelebrationSceneProps) 
                 fillOpacity="0.88"
               />
             </svg>
-          </motion.div>
+          </div>
         ))}
 
-        {/* Tiny floating hearts */}
+        {/* Tiny floating hearts (GPU CSS keyframes) */}
         {NIGHT_HEARTS.map((heart) => (
-          <motion.div
+          <div
             key={heart.id}
-            className="absolute"
-            style={{ left: heart.x, top: heart.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.45 }
-                : { opacity: [0.22, 0.68, 0.22], y: [0, -10, 0], rotate: [-6, 6, -6] }
-            }
-            transition={{
-              duration: heart.duration,
-              delay: heart.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
+            className={`absolute ${prefersReducedMotion ? 'opacity-50' : 'anim-gpu-heart'}`}
+            style={{
+              left: heart.x,
+              top: heart.y,
+              animationDuration: heart.duration,
+              animationDelay: heart.delay,
             }}
           >
             <svg width={heart.size} height={heart.size} viewBox="0 0 24 24" fill={heart.color}>
               <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
             </svg>
-          </motion.div>
+          </div>
         ))}
 
         {/* Golden Sparkles glowing briefly when candles are blown out */}
@@ -275,7 +259,10 @@ export function CakeCelebrationScene({ onContinue }: CakeCelebrationSceneProps) 
             HAPPY BIRTHDAY, MISHUU
           </p>
 
-          <div className="mt-2.5 flex min-h-[126px] w-full flex-col items-center justify-center px-1 sm:min-h-[140px]">
+          <div
+            aria-live="polite"
+            className="mt-2.5 flex min-h-[126px] w-full flex-col items-center justify-center px-1 sm:min-h-[140px]"
+          >
             <AnimatePresence mode="wait">
               {stage === 'candles' && (
                 <motion.div
@@ -368,10 +355,10 @@ export function CakeCelebrationScene({ onContinue }: CakeCelebrationSceneProps) 
           {/* Soft floor / tabletop glow anchoring kitty & cake */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 bottom-0 z-0 h-7 rounded-full blur-md"
+            className="pointer-events-none absolute inset-x-2 -bottom-1 z-0 h-10 rounded-full"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(244,184,204,0.28) 0%, rgba(246,214,139,0.18) 58%, transparent 82%)',
+                'radial-gradient(ellipse at center, rgba(244,184,204,0.28) 0%, rgba(246,214,139,0.16) 52%, transparent 76%)',
             }}
           />
 
@@ -402,23 +389,22 @@ export function CakeCelebrationScene({ onContinue }: CakeCelebrationSceneProps) 
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-12 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-8 -inset-y-3 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(246,214,139,0.55) 0%, rgba(244,184,204,0.35) 60%, transparent 82%)',
+                      'radial-gradient(circle, rgba(246,214,139,0.48) 0%, rgba(244,184,204,0.25) 55%, transparent 76%)',
                   }}
-                  animate={{ opacity: [0.5, 0.88, 0.5], scale: [0.96, 1.04, 0.96] }}
-                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
                 />
               )}
 
               <motion.button
                 type="button"
                 onClick={handleBlowCandles}
+                aria-label="Blow the birthday candles"
                 whileTap={{ scale: 0.97 }}
-                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#25213D] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6D68B]"
+                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#25213D] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6D68B] sm:px-8"
                 style={{
                   background: 'linear-gradient(135deg, #FFF4F0 0%, #F6D68B 100%)',
                   boxShadow:
@@ -436,27 +422,26 @@ export function CakeCelebrationScene({ onContinue }: CakeCelebrationSceneProps) 
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.55 }}
+              transition={{ duration: 0.45 }}
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-12 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-8 -inset-y-3 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.6) 0%, rgba(246,214,139,0.38) 60%, transparent 82%)',
+                      'radial-gradient(circle, rgba(244,184,204,0.5) 0%, rgba(246,214,139,0.28) 55%, transparent 76%)',
                   }}
-                  animate={{ opacity: [0.5, 0.88, 0.5], scale: [0.96, 1.04, 0.96] }}
-                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
                 />
               )}
 
               <motion.button
                 type="button"
                 onClick={handleCutCake}
+                aria-label="Cut the birthday cake"
                 whileTap={{ scale: 0.97 }}
-                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4B8CC]"
+                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4B8CC] sm:px-8"
                 style={{
                   background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                   boxShadow:
@@ -474,27 +459,26 @@ export function CakeCelebrationScene({ onContinue }: CakeCelebrationSceneProps) 
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.65, delay: prefersReducedMotion ? 0.1 : 0.45 }}
+              transition={{ duration: 0.55, delay: prefersReducedMotion ? 0.1 : 0.35 }}
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-8 -inset-y-3 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.65) 0%, rgba(246,214,139,0.4) 60%, transparent 82%)',
+                      'radial-gradient(circle, rgba(244,184,204,0.52) 0%, rgba(246,214,139,0.3) 55%, transparent 76%)',
                   }}
-                  animate={{ opacity: [0.52, 0.9, 0.52], scale: [0.96, 1.05, 0.96] }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                 />
               )}
 
               <motion.button
                 type="button"
                 onClick={handleNextSurprise}
+                aria-label="One last surprise — continue to final letter"
                 whileTap={{ scale: 0.97 }}
-                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4B8CC]"
+                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4B8CC] sm:px-8"
                 style={{
                   background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                   boxShadow:

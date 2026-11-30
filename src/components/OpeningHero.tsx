@@ -132,30 +132,33 @@ export function OpeningHero({ onContinue }: OpeningHeroProps) {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 1.0,
-                  delay: prefersReducedMotion ? 0.1 : 0.65,
+                  duration: 0.75,
+                  delay: prefersReducedMotion ? 0 : 0.2,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className="relative flex flex-col items-center px-2"
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-x-6 -inset-y-4 -z-10 rounded-full blur-2xl"
+                  className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(24,21,41,0.72) 0%, rgba(37,33,61,0.35) 55%, transparent 80%)',
+                      'radial-gradient(circle, rgba(24,21,41,0.72) 0%, rgba(37,33,61,0.35) 55%, transparent 78%)',
                   }}
                 />
                 <motion.h1
                   initial={{ opacity: 0, scale: 0.96, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{
-                    duration: 1.05,
-                    delay: prefersReducedMotion ? 0.1 : 0.72,
+                    duration: 0.75,
+                    delay: prefersReducedMotion ? 0 : 0.25,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="font-serif text-[2.05rem] leading-[1.12] font-semibold tracking-[0.04em] text-[#F6D68B] drop-shadow-[0_3px_18px_rgba(18,14,32,0.95)] sm:text-[2.45rem]"
-                  style={{ textWrap: 'balance' }}
+                  className="font-serif text-[2.05rem] leading-[1.12] font-semibold tracking-[0.04em] text-[#F6D68B] sm:text-[2.45rem]"
+                  style={{
+                    textWrap: 'balance',
+                    textShadow: '0 3px 16px rgba(18,14,32,0.92)',
+                  }}
                 >
                   HAPPY BIRTHDAY, MY LOVE!
                 </motion.h1>
@@ -164,11 +167,14 @@ export function OpeningHero({ onContinue }: OpeningHeroProps) {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: 0.9,
-                    delay: prefersReducedMotion ? 0.2 : 1.18,
+                    duration: 0.65,
+                    delay: prefersReducedMotion ? 0.05 : 0.55,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="mt-3 max-w-[300px] font-sans text-[15px] leading-relaxed font-medium text-[#FFF4F0] drop-shadow-[0_2px_14px_rgba(18,14,32,0.95)] sm:max-w-[340px] sm:text-base"
+                  className="mt-3 max-w-[300px] font-sans text-[15px] leading-relaxed font-medium text-[#FFF4F0] sm:max-w-[340px] sm:text-base"
+                  style={{
+                    textShadow: '0 2px 12px rgba(18,14,32,0.92)',
+                  }}
                 >
                   Madhvi, this little universe is all yours ♡
                 </motion.p>
@@ -190,23 +196,14 @@ export function OpeningHero({ onContinue }: OpeningHeroProps) {
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="relative flex w-full justify-center"
             >
-              {/* Soft breathing outer glow */}
+              {/* Soft breathing outer glow (GPU radial gradient, no CSS blur) */}
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-8 -inset-y-3 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.75) 0%, rgba(217,107,135,0.38) 60%, transparent 80%)',
-                  }}
-                  animate={{
-                    opacity: [0.55, 0.95, 0.55],
-                    scale: [0.96, 1.06, 0.96],
-                  }}
-                  transition={{
-                    duration: 2.8,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
+                      'radial-gradient(circle, rgba(244,184,204,0.65) 0%, rgba(217,107,135,0.28) 52%, transparent 76%)',
                   }}
                 />
               )}
@@ -214,18 +211,6 @@ export function OpeningHero({ onContinue }: OpeningHeroProps) {
               <motion.button
                 type="button"
                 onClick={handleOpenSurprise}
-                animate={
-                  prefersReducedMotion
-                    ? undefined
-                    : {
-                        scale: [1, 1.028, 1],
-                      }
-                }
-                transition={{
-                  duration: 2.8,
-                  repeat: prefersReducedMotion ? 0 : Infinity,
-                  ease: 'easeInOut',
-                }}
                 whileTap={{ scale: 0.97 }}
                 className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87] active:scale-[0.98]"
                 style={{
@@ -243,19 +228,20 @@ export function OpeningHero({ onContinue }: OpeningHeroProps) {
             <motion.div
               key="revealed-actions"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 0.85 }}
+              animate={{ opacity: 0.92 }}
               transition={{
-                duration: 0.8,
-                delay: prefersReducedMotion ? 0.3 : 2.1,
+                duration: 0.65,
+                delay: prefersReducedMotion ? 0.15 : 1.05,
               }}
               className="flex items-center justify-center gap-4"
             >
               <motion.button
                 type="button"
                 onClick={handleReplay}
+                aria-label="Replay opening surprise"
                 whileHover={{ opacity: 1 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 font-sans text-xs font-medium tracking-wide text-[#FFF4F0]/80 transition-colors hover:text-[#F6D68B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6D68B]"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 font-sans text-xs font-medium tracking-wide text-[#FFF4F0]/85 transition-colors hover:text-[#F6D68B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6D68B]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="whitespace-nowrap">Replay</span>
@@ -264,6 +250,7 @@ export function OpeningHero({ onContinue }: OpeningHeroProps) {
               {onContinue && (
                 <motion.button
                   type="button"
+                  aria-label="Continue to our story"
                   onClick={() => {
                     if (settleTimerRef.current !== null) {
                       window.clearTimeout(settleTimerRef.current);
@@ -272,7 +259,7 @@ export function OpeningHero({ onContinue }: OpeningHeroProps) {
                     onContinue();
                   }}
                   whileTap={{ scale: 0.97 }}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border border-[#F6D68B]/40 bg-[#FFF4F0]/10 px-4 py-2 font-sans text-xs font-medium tracking-wide text-[#F6D68B] backdrop-blur-xs transition-colors hover:bg-[#FFF4F0]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6D68B]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border border-[#F6D68B]/45 bg-[#FFF4F0]/14 px-4 py-2 font-sans text-xs font-medium tracking-wide text-[#F6D68B] transition-colors hover:bg-[#FFF4F0]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6D68B]"
                 >
                   <span className="whitespace-nowrap">Our story ♡</span>
                 </motion.button>

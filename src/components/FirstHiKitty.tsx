@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 interface FirstHiKittyProps {
   visible: boolean;
 }
 
 export function FirstHiKitty({ visible }: FirstHiKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [phase, setPhase] = useState<'enter' | 'look-away' | 'peek-back'>('enter');
   const prefersReducedMotion = useReducedMotion();
 
@@ -53,7 +53,7 @@ export function FirstHiKitty({ visible }: FirstHiKittyProps) {
             y: [6, -6, -3, -7],
             scale: [0.7, 1.05, 0.95, 1.02],
           }}
-          transition={{ duration: 3.4, delay: 0.4, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 3.4, delay: 0.4, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
           className="pointer-events-none absolute -top-3 right-3 z-20"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#F4B8CC">
@@ -102,61 +102,58 @@ export function FirstHiKitty({ visible }: FirstHiKittyProps) {
                   y: [0, -3.5, 0],
                 }
           }
-          transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative h-[128px] w-[138px] sm:h-[144px] sm:w-[156px]"
+          transition={{ duration: 3.8, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
+          className="relative h-[122px] w-[128px] sm:h-[144px] sm:w-[156px]"
         >
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <img
-                src={KITTY_IMAGE_SRC}
-                alt="Shy kitty holding his bouquet of pink tulips beside the glowing phone"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_12px_22px_rgba(18,14,32,0.5)]"
-                draggable={false}
-              />
+          <div className="relative h-full w-full">
+            <SmoothImage
+              src={KITTY_IMAGE_SRC}
+              alt="Shy kitty holding his bouquet of pink tulips beside the glowing phone"
+              className="h-full w-full object-contain object-bottom select-none"
+              placeholderClassName="rounded-2xl bg-[#FFF4F0]/15"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/20 text-xs text-[#FFF4F0]">
+                  For Mishuu
+                </div>
+              }
+            />
 
-              {/* Warm rosy blush cheeks */}
+              {/* Warm rosy blush cheeks (radial gradient, zero blur filter) */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '41%',
+                  left: '40%',
+                  top: '58%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
+                }}
+                initial={{ opacity: 0.2 }}
+                animate={{
+                  opacity: isLookingAway ? 0.9 : 0.7,
+                  scale: isLookingAway ? 1.2 : 1.05,
+                }}
+                transition={{ duration: 0.5 }}
+              />
+              <motion.span
+                aria-hidden="true"
+                className="pointer-events-none absolute rounded-full"
+                style={{
+                  left: '69%',
                   top: '59%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
-                initial={{ opacity: 0.1 }}
+                initial={{ opacity: 0.2 }}
                 animate={{
-                  opacity: isLookingAway ? 0.72 : 0.52,
+                  opacity: isLookingAway ? 0.9 : 0.7,
                   scale: isLookingAway ? 1.2 : 1.05,
                 }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 0.5 }}
               />
-              <motion.span
-                aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
-                style={{
-                  left: '70%',
-                  top: '60%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
-                }}
-                initial={{ opacity: 0.1 }}
-                animate={{
-                  opacity: isLookingAway ? 0.72 : 0.52,
-                  scale: isLookingAway ? 1.2 : 1.05,
-                }}
-                transition={{ duration: 0.6 }}
-              />
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/20 text-xs text-[#FFF4F0]">
-              For Mishuu
-            </div>
-          )}
+          </div>
         </motion.div>
       </motion.div>
     </motion.div>

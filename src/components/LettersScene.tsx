@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { FINAL_SPECIAL_LETTER, LITTLE_LETTERS } from '../data/littleLetters';
 import { LetterModal, type ActiveLetterView } from './LetterModal';
@@ -143,43 +143,34 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
           }}
         />
 
-        {/* Warm lamp glow wash */}
-        <motion.div
-          className="absolute top-[46%] left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.55 }
-              : { opacity: [0.46, 0.72, 0.46], scale: [0.96, 1.04, 0.96] }
-          }
-          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background:
-              'radial-gradient(circle, rgba(246,214,139,0.5) 0%, rgba(244,184,204,0.36) 58%, transparent 82%)',
-          }}
-        />
+        {/* Warm lamp glow wash (pure radial gradient, no CSS blur filter) */}
+        <div className="pointer-events-none absolute top-[46%] left-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2">
+          <div
+            className={`h-full w-full rounded-full ${prefersReducedMotion ? 'opacity-55' : 'anim-gpu-pulse'}`}
+            style={{
+              '--anim-dur': '5.5s',
+              background:
+                'radial-gradient(circle, rgba(246,214,139,0.44) 0%, rgba(244,184,204,0.3) 48%, transparent 72%)',
+            } as CSSProperties}
+          />
+        </div>
 
-        {/* Tiny floating hearts */}
+        {/* Tiny floating hearts (GPU CSS animation) */}
         {FLOATING_HEARTS.map((heart) => (
-          <motion.div
+          <div
             key={heart.id}
-            className="absolute"
-            style={{ left: heart.x, top: heart.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.4 }
-                : { opacity: [0.22, 0.65, 0.22], y: [0, -9, 0] }
-            }
-            transition={{
-              duration: heart.duration,
-              delay: heart.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+            className={`absolute ${prefersReducedMotion ? 'opacity-40' : 'anim-gpu-heart'}`}
+            style={{
+              left: heart.x,
+              top: heart.y,
+              '--anim-dur': `${heart.duration}s`,
+              '--anim-delay': `${heart.delay}s`,
+            } as CSSProperties}
           >
             <svg width={heart.size} height={heart.size} viewBox="0 0 24 24" fill={heart.color}>
               <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
             </svg>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -194,7 +185,7 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
       >
         {/* Opening Text Header */}
         <header className="flex w-full flex-col items-center text-center">
-          <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/65">
+          <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/75">
             LITTLE LETTERS, JUST FOR YOU
           </p>
 
@@ -244,20 +235,15 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
           <div className="relative z-10 -mb-2.5 flex w-full max-w-[320px] items-end justify-between px-3">
             {/* Glowing Heart-Shaped Lamp */}
             <div aria-hidden="true" className="relative flex flex-col items-center">
-              <motion.div
-                className="pointer-events-none absolute -top-2 h-14 w-14 rounded-full blur-md"
-                animate={
-                  prefersReducedMotion
-                    ? { opacity: 0.65 }
-                    : { opacity: [0.5, 0.85, 0.5], scale: [0.95, 1.08, 0.95] }
-                }
-                transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+              <div
+                className={`pointer-events-none absolute -top-4 h-20 w-20 rounded-full ${prefersReducedMotion ? 'opacity-65' : 'anim-gpu-pulse'}`}
                 style={{
+                  '--anim-dur': '3.4s',
                   background:
-                    'radial-gradient(circle, rgba(246,214,139,0.8) 0%, rgba(244,184,204,0.35) 65%, transparent 85%)',
-                }}
+                    'radial-gradient(circle, rgba(246,214,139,0.7) 0%, rgba(244,184,204,0.28) 52%, transparent 74%)',
+                } as CSSProperties}
               />
-              <svg width="46" height="64" viewBox="0 0 46 64" className="relative drop-shadow-xs">
+              <svg width="46" height="64" viewBox="0 0 46 64" className="relative">
                 {/* Heart lampshade */}
                 <path
                   d="M23 36 C21.8 36 20.8 35.6 20 34.9 C10.5 26.8 4.5 21.5 4.5 14.5 C4.5 9.2 8.7 5 14 5 C17.1 5 20.1 6.5 23 8.9 C25.9 6.5 28.9 5 32 5 C37.3 5 41.5 9.2 41.5 14.5 C41.5 21.5 35.5 26.8 26 34.9 C25.2 35.6 24.2 36 23 36 Z"
@@ -275,7 +261,7 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
 
             {/* Cute Pen resting on the desk */}
             <div aria-hidden="true" className="mb-3 -rotate-12">
-              <svg width="42" height="14" viewBox="0 0 44 14" className="drop-shadow-2xs">
+              <svg width="42" height="14" viewBox="0 0 44 14">
                 <rect x="6" y="4.5" width="28" height="5" rx="2.5" fill="#D96B87" />
                 <rect x="26" y="4.5" width="8" height="5" rx="1.5" fill="#F6D68B" />
                 <polygon points="6,4.5 1,7 6,9.5" fill="#FFF4F0" />
@@ -295,10 +281,10 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
           >
             {/* Subtle progress counter */}
             <div className="mb-2.5 flex items-center justify-between px-1">
-              <span className="font-sans text-[11px] font-medium text-[#25213D]/65">
+              <span className="font-sans text-[11px] font-medium text-[#25213D]/75">
                 Tap an envelope to read
               </span>
-              <span className="font-sans text-[11px] font-semibold tracking-wide text-[#D96B87]">
+              <span className="font-sans text-[11px] font-semibold tracking-wide text-[#B84B69]">
                 {openedCount} / 4 opened
               </span>
             </div>
@@ -315,8 +301,8 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
                     onClick={() => handleOpenRegularLetter(letter.id)}
                     whileTap={{ scale: 0.96 }}
                     whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-                    aria-label={letter.title}
-                    className="group relative flex min-h-[92px] cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border p-3 text-center shadow-xs transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#D96B87]"
+                    aria-label={`${letter.title}${isOpened ? ' (opened)' : ''}`}
+                    className="group relative flex min-h-[100px] cursor-pointer flex-col items-center justify-between overflow-hidden rounded-2xl border p-3 text-center shadow-xs transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#D96B87]"
                     style={{
                       background: isOpened
                         ? 'linear-gradient(170deg, #FFFBF9 0%, #F7EFFD 100%)'
@@ -328,7 +314,7 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
                   >
                     {/* Envelope Flap & Wax Heart Seal */}
                     <div aria-hidden="true" className="relative flex w-full items-center justify-center pt-0.5">
-                      <svg width="40" height="26" viewBox="0 0 42 28" className="drop-shadow-2xs">
+                      <svg width="40" height="26" viewBox="0 0 42 28">
                         <rect
                           x="2"
                           y="4"
@@ -390,6 +376,7 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
                   <motion.button
                     type="button"
                     onClick={handleOpenFinalLetter}
+                    aria-label={`${FINAL_SPECIAL_LETTER.title}${finalOpened ? ' (opened)' : ''}`}
                     whileTap={{ scale: 0.97 }}
                     animate={
                       !finalOpened && !prefersReducedMotion
@@ -460,26 +447,23 @@ export function LettersScene({ onContinue }: LettersSceneProps) {
 
                 <div className="relative flex w-full justify-center">
                   {!prefersReducedMotion && (
-                    <motion.span
+                    <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                      className="anim-gpu-pulse pointer-events-none absolute inset-x-6 -inset-y-3 rounded-full"
                       style={{
+                        '--anim-dur': '2.8s',
                         background:
-                          'radial-gradient(circle, rgba(244,184,204,0.75) 0%, rgba(246,214,139,0.45) 60%, transparent 80%)',
-                      }}
-                      animate={{
-                        opacity: [0.55, 0.92, 0.55],
-                        scale: [0.96, 1.04, 0.96],
-                      }}
-                      transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                          'radial-gradient(circle, rgba(244,184,204,0.68) 0%, rgba(246,214,139,0.38) 52%, transparent 74%)',
+                      } as CSSProperties}
                     />
                   )}
 
                   <motion.button
                     type="button"
                     onClick={handleCelebrateClick}
+                    aria-label="Let's celebrate, Mishuu — continue to birthday cake"
                     whileTap={{ scale: 0.97 }}
-                    className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87]"
+                    className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87] sm:px-8"
                     style={{
                       background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                       boxShadow:

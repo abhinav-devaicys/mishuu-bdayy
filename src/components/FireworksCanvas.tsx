@@ -12,17 +12,11 @@ interface ColorSet {
 }
 
 const COLOR_SETS: ColorSet[] = [
-  // Rose Berry & Blush Pink
   { primary: '#FF8FB1', secondary: '#F4B8CC', core: '#FFF6FA' },
-  // Champagne Gold & Warm Amber
   { primary: '#F6D68B', secondary: '#FFB870', core: '#FFFDF2' },
-  // Dream Lavender & Periwinkle
   { primary: '#C8B8F4', secondary: '#9BB7FF', core: '#F7F5FF' },
-  // Romantic Coral Peach & Rose
   { primary: '#FF9E8A', secondary: '#F4B8CC', core: '#FFF5F0' },
-  // Soft Mint & Champagne Starlight
   { primary: '#9CE8D8', secondary: '#F6D68B', core: '#F6FFFC' },
-  // Magenta Rose & Lavender Jewel
   { primary: '#E879A9', secondary: '#C8B8F4', core: '#FFF2F8' },
 ];
 
@@ -31,6 +25,8 @@ type BurstStyle = 'chrysanthemum' | 'pistil' | 'willow' | 'glitter';
 interface Spark {
   x: number;
   y: number;
+  px: number;
+  py: number;
   vx: number;
   vy: number;
   drag: number;
@@ -42,21 +38,19 @@ interface Spark {
   coreColor: string;
   twinkle: boolean;
   twinklePhase: number;
-  history: Array<{ x: number; y: number }>;
-  maxHistory: number;
-  canSubSpark: boolean;
 }
 
 interface Shell {
   x: number;
   y: number;
+  px: number;
+  py: number;
   vx: number;
   vy: number;
   targetY: number;
   colorSet: ColorSet;
   style: BurstStyle;
   wobblePhase: number;
-  trail: Array<{ x: number; y: number }>;
 }
 
 interface SkyFlash {
@@ -76,23 +70,27 @@ export function FireworksCanvas({ active }: FireworksCanvasProps) {
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
     let animationFrameId = 0;
     let width = 0;
     let height = 0;
+    let isMobile = true;
 
     const sparks: Spark[] = [];
     const shells: Shell[] = [];
     const flashes: SkyFlash[] = [];
+    const MAX_SPARKS = 210;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      isMobile = width < 640;
+      // Keep DPR <= 1.25 on phones to prevent pixel-fill bottleneck while staying crisp
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
@@ -111,23 +109,25 @@ export function FireworksCanvas({ active }: FireworksCanvasProps) {
       coreColor: string,
       opts?: Partial<Spark>,
     ) => {
+      if (sparks.length >= MAX_SPARKS) {
+        sparks.shift();
+      }
       sparks.push({
         x,
         y,
+        px: x,
+        py: y,
         vx,
         vy,
-        drag: opts?.drag ?? 0.968,
-        gravity: opts?.gravity ?? 0.036,
+        drag: opts?.drag ?? 0.962,
+        gravity: opts?.gravity ?? 0.038,
         alpha: opts?.alpha ?? 1,
-        decay: opts?.decay ?? 0.011 + Math.random() * 0.007,
-        size: opts?.size ?? 1.5 + Math.random() * 1.1,
+        decay: opts?.decay ?? 0.015 + Math.random() * 0.008,
+        size: opts?.size ?? 1.7 + Math.random() * 1.0,
         color,
         coreColor,
-        twinkle: opts?.twinkle ?? Math.random() > 0.45,
+        twinkle: opts?.twinkle ?? Math.random() > 0.5,
         twinklePhase: Math.random() * Math.PI * 2,
-        history: [{ x, y }],
-        maxHistory: opts?.maxHistory ?? 7,
-        canSubSpark: opts?.canSubSpark ?? false,
       });
     };
 
@@ -137,17 +137,17 @@ export function FireworksCanvas({ active }: FireworksCanvasProps) {
       colorSet: ColorSet,
       style: BurstStyle,
     ) => {
-      // Soft atmospheric burst bloom
       flashes.push({
         x: cx,
         y: cy,
-        radius: style === 'willow' ? 115 : 95,
-        alpha: 0.34,
+        radius: style === 'willow' ? 92 : 76,
+        alpha: 0.28,
         color: colorSet.primary,
       });
 
-      const tiltX = (Math.random() - 0.5) * 0.7;
-      const tiltY = (Math.random() - 0.5) * 0.7;
+      const tiltX = (Math.random() - 0.5) * 0.6;
+      const tiltY = (Math.random() - 0.5) * 0.6;
+      const scaleFactor = isMobile ? 0.55 : 0.78;
 
       const spawn3DSphere = (
         count: number,
@@ -156,8 +156,8 @@ export function FireworksCanvas({ active }: FireworksCanvasProps) {
         colorChoice: (i: number) => string,
         opts?: Partial<Spark>,
       ) => {
-        for (let i = 0; i < count; i++) {
-          // Uniform 3D sphere distribution
+        const finalCount = Math.max(10, Math.round(count * scaleFactor));
+        for (let i = 0; i < finalCount; i++) {
           const u = Math.random() * 2 - 1;
           const theta = Math.random() * Math.PI * 2;
           const r = Math.sqrt(1 - u * u);
@@ -165,10 +165,9 @@ export function FireworksCanvas({ active }: FireworksCanvasProps) {
           const sy = u;
           const sz = r * Math.sin(theta);
 
-          // Slight 3D perspective compression
           const px = sx * Math.cos(tiltY) - sz * Math.sin(tiltY);
           const py = sy * Math.cos(tiltX) - sz * Math.sin(tiltX);
-          const depthScale = 0.76 + (sz + 1) * 0.18;
+          const depthScale = 0.78 + (sz + 1) * 0.16;
 
           const speed =
             (minSpeed + Math.random() * (maxSpeed - minSpeed)) * depthScale;
@@ -188,248 +187,187 @@ export function FireworksCanvas({ active }: FireworksCanvasProps) {
       if (style === 'chrysanthemum') {
         const altSet = pickColorSet();
         spawn3DSphere(
-          64,
+          48,
           2.0,
-          4.4,
+          4.2,
           (i) => (i % 3 === 0 ? altSet.primary : i % 2 === 0 ? colorSet.secondary : colorSet.primary),
           {
-            drag: 0.966,
-            gravity: 0.032,
-            decay: 0.01 + Math.random() * 0.005,
-            maxHistory: 9,
-            size: 1.8,
+            drag: 0.962,
+            gravity: 0.034,
+            decay: 0.013 + Math.random() * 0.006,
+            size: 1.9,
             twinkle: true,
           },
         );
-        // Bright center glitter dust
-        spawn3DSphere(20, 0.5, 1.8, () => '#FFFDF2', {
-          drag: 0.95,
-          gravity: 0.022,
-          decay: 0.017,
-          maxHistory: 3,
-          size: 1.2,
-          twinkle: true,
-        });
       } else if (style === 'pistil') {
         const innerSet = pickColorSet();
-        // Outer multi-color shell
         spawn3DSphere(
-          54,
-          2.8,
-          4.6,
+          42,
+          2.6,
+          4.4,
           (i) => (i % 2 === 0 ? colorSet.primary : colorSet.secondary),
           {
-            drag: 0.965,
-            gravity: 0.034,
-            decay: 0.011,
-            maxHistory: 8,
-            size: 1.7,
+            drag: 0.96,
+            gravity: 0.036,
+            decay: 0.014,
+            size: 1.8,
           },
         );
-        // Inner contrasting pistil core
-        spawn3DSphere(28, 1.1, 2.2, () => innerSet.primary, {
-          drag: 0.96,
-          gravity: 0.028,
-          decay: 0.013,
-          maxHistory: 5,
+        spawn3DSphere(18, 1.0, 2.1, () => innerSet.primary, {
+          drag: 0.955,
+          gravity: 0.03,
+          decay: 0.016,
           size: 1.5,
           twinkle: true,
         });
       } else if (style === 'willow') {
-        // Drooping champagne-gold & blush willow trails
         spawn3DSphere(
-          50,
+          38,
           1.6,
-          3.7,
+          3.5,
           (i) => (i % 4 === 0 ? colorSet.primary : '#F6D68B'),
           {
-            drag: 0.958,
-            gravity: 0.048,
-            decay: 0.0075 + Math.random() * 0.004,
-            maxHistory: 12,
-            size: 1.6,
+            drag: 0.956,
+            gravity: 0.05,
+            decay: 0.011 + Math.random() * 0.005,
+            size: 1.7,
             twinkle: true,
           },
         );
       } else {
-        // Multi-hue crackling glitter bloom
         spawn3DSphere(
-          48,
+          40,
           2.0,
-          4.2,
+          4.0,
           () => pickColorSet().primary,
           {
-            drag: 0.963,
-            gravity: 0.031,
-            decay: 0.012,
-            maxHistory: 6,
-            size: 1.65,
+            drag: 0.96,
+            gravity: 0.033,
+            decay: 0.014,
+            size: 1.75,
             twinkle: true,
-            canSubSpark: true,
           },
         );
       }
     };
 
-    const launchShell = (customX?: number, customTargetY?: number) => {
+    const launchShell = () => {
       const styles: BurstStyle[] = ['chrysanthemum', 'pistil', 'willow', 'glitter'];
-
-      // Alternate between upper sky bursts and lower-side bursts framing the Happy Birthday text
       const zoneRoll = Math.random();
       let x: number;
       let targetY: number;
 
-      if (customX !== undefined && customTargetY !== undefined) {
-        x = customX;
-        targetY = customTargetY;
-      } else if (zoneRoll < 0.48) {
-        // Upper sky
+      if (zoneRoll < 0.5) {
         x = width * (0.14 + Math.random() * 0.72);
         targetY = height * (0.1 + Math.random() * 0.24);
-      } else if (zoneRoll < 0.84) {
-        // Left & right sides next to the Happy Birthday text and kitty
+      } else if (zoneRoll < 0.85) {
         const isLeft = Math.random() > 0.5;
         x = isLeft
           ? width * (0.09 + Math.random() * 0.18)
           : width * (0.73 + Math.random() * 0.18);
-        targetY = height * (0.48 + Math.random() * 0.28);
+        targetY = height * (0.48 + Math.random() * 0.26);
       } else {
-        // Soft celebration bloom across the Happy Birthday text zone
         x = width * (0.28 + Math.random() * 0.44);
-        targetY = height * (0.54 + Math.random() * 0.18);
+        targetY = height * (0.54 + Math.random() * 0.16);
       }
 
-      const startY = Math.max(height * 0.92, targetY + 130);
+      const startY = Math.max(height * 0.9, targetY + 130);
       const distance = Math.max(startY - targetY, 130);
-      // Calibrate launch velocity so it peaks near targetY naturally
-      const vy = -Math.sqrt(2 * 0.075 * distance) * (0.95 + Math.random() * 0.1);
+      const vy = -Math.sqrt(2 * 0.08 * distance) * (0.95 + Math.random() * 0.1);
 
       shells.push({
         x,
         y: startY,
-        vx: (Math.random() - 0.5) * 0.9,
+        px: x,
+        py: startY,
+        vx: (Math.random() - 0.5) * 0.85,
         vy,
         targetY,
         colorSet: pickColorSet(),
         style: styles[Math.floor(Math.random() * styles.length)],
         wobblePhase: Math.random() * Math.PI * 2,
-        trail: [],
       });
     };
 
-    // Grand opening salvo: upper sky + synchronized bursts flanking the Happy Birthday text reveal
     const timers: number[] = [];
     timers.push(
       window.setTimeout(
-        () => detonate(width * 0.22, height * 0.19, COLOR_SETS[0], 'pistil'),
-        150,
+        () => detonate(width * 0.24, height * 0.19, COLOR_SETS[0], 'pistil'),
+        120,
       ),
     );
     timers.push(
       window.setTimeout(
-        () => detonate(width * 0.78, height * 0.16, COLOR_SETS[1], 'chrysanthemum'),
-        440,
+        () => detonate(width * 0.76, height * 0.17, COLOR_SETS[1], 'chrysanthemum'),
+        420,
       ),
     );
     timers.push(
       window.setTimeout(
-        () => detonate(width * 0.16, height * 0.62, COLOR_SETS[2], 'glitter'),
-        720,
+        () => detonate(width * 0.18, height * 0.6, COLOR_SETS[2], 'glitter'),
+        740,
       ),
     );
     timers.push(
       window.setTimeout(
-        () => detonate(width * 0.84, height * 0.60, COLOR_SETS[3], 'chrysanthemum'),
-        880,
-      ),
-    );
-    timers.push(
-      window.setTimeout(
-        () => detonate(width * 0.5, height * 0.66, COLOR_SETS[1], 'willow'),
-        1120,
+        () => detonate(width * 0.82, height * 0.58, COLOR_SETS[3], 'chrysanthemum'),
+        960,
       ),
     );
 
     let lastLaunch = performance.now();
-    let nextInterval = 850;
+    let lastFrameTime = performance.now();
+    let nextInterval = 950;
 
     const loop = (now: number) => {
+      // Normalize physics slightly by dt (capped) for steady speed on 60Hz/120Hz phones
+      const rawDt = now - lastFrameTime;
+      lastFrameTime = now;
+      const dt = Math.min(2.0, Math.max(0.5, rawDt / 16.67));
+
       ctx.clearRect(0, 0, width, height);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
-      // Launch shells organically across upper sky & text side zones
-      if (now - lastLaunch > nextInterval) {
+      if (now - lastLaunch > nextInterval && shells.length < 4) {
         launchShell();
-        if (Math.random() > 0.45) {
-          timers.push(window.setTimeout(() => launchShell(), 220));
-        }
         lastLaunch = now;
-        nextInterval = 850 + Math.random() * 650;
+        nextInterval = 900 + Math.random() * 650;
       }
 
-      // Draw atmospheric sky flashes
+      // Draw lightweight sky flashes (simple solid alpha circle, no radial-gradient allocation per frame)
       for (let i = flashes.length - 1; i >= 0; i--) {
         const f = flashes[i];
-        f.alpha *= 0.88;
+        f.alpha *= Math.pow(0.86, dt);
         if (f.alpha < 0.015) {
           flashes.splice(i, 1);
           continue;
         }
-        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius);
-        grad.addColorStop(0, `${f.color}55`);
-        grad.addColorStop(0.45, `${f.color}22`);
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = f.alpha * 2.2;
-        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        ctx.arc(f.x, f.y, f.radius * 0.65, 0, Math.PI * 2);
+        ctx.fillStyle = f.color;
+        ctx.globalAlpha = f.alpha * 0.25;
         ctx.fill();
       }
 
       // Update & draw rising shells
+      ctx.lineCap = 'round';
       for (let i = shells.length - 1; i >= 0; i--) {
         const s = shells[i];
-        s.wobblePhase += 0.22;
-        s.trail.push({ x: s.x, y: s.y });
-        if (s.trail.length > 7) s.trail.shift();
+        s.px = s.x;
+        s.py = s.y;
+        s.wobblePhase += 0.22 * dt;
+        s.x += (s.vx + Math.sin(s.wobblePhase) * 0.24) * dt;
+        s.y += s.vy * dt;
+        s.vy += 0.08 * dt;
 
-        s.x += s.vx + Math.sin(s.wobblePhase) * 0.25;
-        s.y += s.vy;
-        s.vy += 0.075;
-
-        // Occasional tiny rising ember spark
-        if (Math.random() > 0.55) {
-          createSpark(
-            s.x + (Math.random() - 0.5) * 2,
-            s.y + 3,
-            (Math.random() - 0.5) * 0.4,
-            0.4 + Math.random() * 0.5,
-            '#F6D68B',
-            '#FFFDF2',
-            {
-              drag: 0.92,
-              gravity: 0.02,
-              decay: 0.05,
-              size: 0.9,
-              maxHistory: 2,
-              twinkle: false,
-            },
-          );
-        }
-
-        // Draw golden rising tail
-        if (s.trail.length > 1) {
-          ctx.beginPath();
-          ctx.moveTo(s.trail[0].x, s.trail[0].y);
-          for (let t = 1; t < s.trail.length; t++) {
-            ctx.lineTo(s.trail[t].x, s.trail[t].y);
-          }
-          ctx.strokeStyle = '#F6D68B';
-          ctx.lineWidth = 1.6;
-          ctx.globalAlpha = 0.65;
-          ctx.stroke();
-        }
+        ctx.beginPath();
+        ctx.moveTo(s.px, s.py);
+        ctx.lineTo(s.x, s.y);
+        ctx.strokeStyle = '#F6D68B';
+        ctx.lineWidth = 2.0;
+        ctx.globalAlpha = 0.72;
+        ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(s.x, s.y, 2.0, 0, Math.PI * 2);
@@ -443,45 +381,21 @@ export function FireworksCanvas({ active }: FireworksCanvasProps) {
         }
       }
 
-      // Update & draw sparks
+      // Update & draw sparks with single-segment fast vector trails
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i];
-        p.history.push({ x: p.x, y: p.y });
-        if (p.history.length > p.maxHistory) p.history.shift();
+        p.px = p.x;
+        p.py = p.y;
 
-        p.vx *= p.drag;
-        p.vy = p.vy * p.drag + p.gravity;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.alpha -= p.decay;
-        p.twinklePhase += 0.35;
+        const dragFactor = Math.pow(p.drag, dt);
+        p.vx *= dragFactor;
+        p.vy = p.vy * dragFactor + p.gravity * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.alpha -= p.decay * dt;
+        p.twinklePhase += 0.35 * dt;
 
-        // Optional realistic secondary micro-glitter pop near tail fade
-        if (p.canSubSpark && p.alpha < 0.45 && p.alpha > 0.38 && Math.random() > 0.65) {
-          p.canSubSpark = false;
-          for (let k = 0; k < 3; k++) {
-            const ang = Math.random() * Math.PI * 2;
-            const spd = 0.5 + Math.random() * 0.9;
-            createSpark(
-              p.x,
-              p.y,
-              Math.cos(ang) * spd,
-              Math.sin(ang) * spd,
-              '#FFFDF2',
-              '#FFFDF2',
-              {
-                drag: 0.92,
-                gravity: 0.025,
-                decay: 0.032,
-                size: 1.0,
-                maxHistory: 2,
-                twinkle: true,
-              },
-            );
-          }
-        }
-
-        if (p.alpha <= 0.02) {
+        if (p.alpha <= 0.025) {
           sparks.splice(i, 1);
           continue;
         }
@@ -492,32 +406,19 @@ export function FireworksCanvas({ active }: FireworksCanvasProps) {
             : 1;
         const effectiveAlpha = Math.max(0, Math.min(1, p.alpha * flicker));
 
-        // Tapered glowing trail
-        if (p.history.length > 1) {
-          for (let t = 1; t < p.history.length; t++) {
-            const ratio = t / p.history.length;
-            ctx.beginPath();
-            ctx.moveTo(p.history[t - 1].x, p.history[t - 1].y);
-            ctx.lineTo(p.history[t].x, p.history[t].y);
-            ctx.strokeStyle = p.color;
-            ctx.lineWidth = Math.max(0.5, p.size * ratio * 1.15);
-            ctx.lineCap = 'round';
-            ctx.globalAlpha = effectiveAlpha * ratio * 0.72;
-            ctx.stroke();
-          }
-        }
-
-        // Soft outer spark halo
+        // Tail streak from previous position to current position
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 1.9, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = effectiveAlpha * 0.25;
-        ctx.fill();
+        ctx.moveTo(p.px - p.vx * 1.4, p.py - p.vy * 1.4);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.size;
+        ctx.globalAlpha = effectiveAlpha * 0.78;
+        ctx.stroke();
 
-        // Hot luminous spark tip
+        // Luminous tip
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
-        ctx.fillStyle = p.alpha > 0.55 ? p.coreColor : p.color;
+        ctx.fillStyle = p.alpha > 0.58 ? p.coreColor : p.color;
         ctx.globalAlpha = effectiveAlpha;
         ctx.fill();
       }

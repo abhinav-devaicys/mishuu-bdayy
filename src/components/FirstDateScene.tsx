@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CafeDateKitty, type CafeKittyStage } from './CafeDateKitty';
 import { CafeFemaleKitty, type CafeFemaleReaction } from './CafeFemaleKitty';
@@ -43,9 +43,15 @@ export function FirstDateScene({ onContinue }: FirstDateSceneProps) {
 
   const prefersReducedMotion = useReducedMotion();
   const timersRef = useRef<number[]>([]);
+  const introTimersRef = useRef<number[]>([]);
 
   const pushTimer = (id: number) => {
     timersRef.current.push(id);
+  };
+
+  const clearIntroTimers = () => {
+    introTimersRef.current.forEach((id) => window.clearTimeout(id));
+    introTimersRef.current = [];
   };
 
   useEffect(() => {
@@ -54,15 +60,15 @@ export function FirstDateScene({ onContinue }: FirstDateSceneProps) {
       : [400, 1650, 2950, 4250, 5550];
 
     introDelays.forEach((ms, idx) => {
-      pushTimer(
+      introTimersRef.current.push(
         window.setTimeout(() => {
-          setIntroLines(idx + 1);
+          setIntroLines((prev) => Math.max(prev, idx + 1));
         }, ms),
       );
     });
 
     // Kitty shifts from shy to taking a tiny pretend bite once seated together
-    pushTimer(
+    introTimersRef.current.push(
       window.setTimeout(
         () => {
           setKittyStage('pretend-bite');
@@ -72,6 +78,7 @@ export function FirstDateScene({ onContinue }: FirstDateSceneProps) {
     );
 
     return () => {
+      clearIntroTimers();
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
     };
@@ -79,6 +86,8 @@ export function FirstDateScene({ onContinue }: FirstDateSceneProps) {
 
   const handleTapBurger = () => {
     if (burgerTapped || isTransitioningOut) return;
+    clearIntroTimers();
+    setIntroLines(5);
     setBurgerTapped(true);
     setPhase('burger-mess');
     setKittyStage('surprised-mess');
@@ -162,84 +171,60 @@ export function FirstDateScene({ onContinue }: FirstDateSceneProps) {
           }}
         />
 
-        {/* Soft sunlight entering through café window */}
-        <motion.div
-          className="absolute -top-12 -left-16 h-[380px] w-[260px] rotate-[22deg] rounded-full blur-2xl"
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.55 }
-              : { opacity: isQuietAtmosphere ? [0.42, 0.58, 0.42] : [0.55, 0.78, 0.55] }
-          }
-          transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
+        {/* Soft sunlight entering through café window (pure gradient, no blur filter) */}
+        <div
+          className="pointer-events-none absolute -top-16 -left-20 h-[420px] w-[320px] rotate-[22deg] transition-opacity duration-1000"
           style={{
+            opacity: prefersReducedMotion ? 0.5 : isQuietAtmosphere ? 0.45 : 0.65,
             background:
-              'linear-gradient(180deg, rgba(246,214,139,0.62) 0%, rgba(255,244,240,0.38) 65%, transparent 100%)',
+              'radial-gradient(ellipse at 45% 25%, rgba(246,214,139,0.52) 0%, rgba(255,244,240,0.3) 48%, transparent 74%)',
           }}
         />
 
         {/* Warm ambient café glow behind table */}
-        <motion.div
-          className="absolute top-[54%] left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.55 }
-              : { opacity: [0.45, 0.7, 0.45], scale: [0.96, 1.04, 0.96] }
-          }
-          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background:
-              'radial-gradient(circle, rgba(246,214,139,0.48) 0%, rgba(244,184,204,0.38) 58%, transparent 82%)',
-          }}
-        />
+        <div className="pointer-events-none absolute top-[54%] left-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2">
+          <div
+            className={`h-full w-full rounded-full ${prefersReducedMotion ? 'opacity-55' : 'anim-gpu-pulse'}`}
+            style={{
+              '--anim-dur': '5.5s',
+              background:
+                'radial-gradient(circle, rgba(246,214,139,0.42) 0%, rgba(244,184,204,0.32) 48%, transparent 72%)',
+            } as CSSProperties}
+          />
+        </div>
 
-        {/* Subtle floating hearts */}
+        {/* Subtle floating hearts (GPU CSS animation) */}
         {FLOATING_HEARTS.map((heart) => (
-          <motion.div
+          <div
             key={heart.id}
-            className="absolute"
-            style={{ left: heart.x, top: heart.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.45 }
-                : { opacity: [0.22, 0.65, 0.22], y: [0, -10, 0], rotate: [-6, 6, -6] }
-            }
-            transition={{
-              duration: heart.duration,
-              delay: heart.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+            className={`absolute ${prefersReducedMotion ? 'opacity-45' : 'anim-gpu-heart'}`}
+            style={{
+              left: heart.x,
+              top: heart.y,
+              '--anim-dur': `${heart.duration}s`,
+              '--anim-delay': `${heart.delay}s`,
+            } as CSSProperties}
           >
             <svg width={heart.size} height={heart.size} viewBox="0 0 24 24" fill={heart.color}>
               <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
             </svg>
-          </motion.div>
+          </div>
         ))}
 
-        {/* Warm sunlit dust motes */}
+        {/* Warm sunlit dust motes (GPU CSS animation) */}
         {CAFE_DUST_MOTES.map((mote) => (
-          <motion.span
+          <span
             key={mote.id}
-            className="absolute rounded-full"
+            className={`absolute rounded-full ${prefersReducedMotion ? 'opacity-45' : 'anim-gpu-twinkle'}`}
             style={{
               left: mote.x,
               top: mote.y,
-              width: mote.size,
-              height: mote.size,
-              backgroundColor: '#F6D68B',
-              boxShadow: '0 0 8px rgba(246, 214, 139, 0.85)',
-            }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.45 }
-                : { opacity: [0.2, 0.72, 0.2], y: [0, -8, 0] }
-            }
-            transition={{
-              duration: mote.duration,
-              delay: mote.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+              width: mote.size * 2.4,
+              height: mote.size * 2.4,
+              background: 'radial-gradient(circle, rgba(246,214,139,0.92) 0%, rgba(246,214,139,0.3) 55%, transparent 80%)',
+              '--anim-dur': `${mote.duration}s`,
+              '--anim-delay': `${mote.delay}s`,
+            } as CSSProperties}
           />
         ))}
       </div>
@@ -255,11 +240,14 @@ export function FirstDateScene({ onContinue }: FirstDateSceneProps) {
       >
         {/* Top Date Label & Story Phases */}
         <div className="flex w-full flex-col items-center pt-0.5 text-center">
-          <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/65">
+          <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/75">
             29 MAY · OUR FIRST LITTLE DATE
           </p>
 
-          <div className="mt-2 flex min-h-[148px] w-full flex-col items-center justify-start px-1 sm:min-h-[164px]">
+          <div
+            aria-live="polite"
+            className="mt-2 flex min-h-[148px] w-full flex-col items-center justify-start px-1 sm:min-h-[164px]"
+          >
             <AnimatePresence mode="wait">
               {phase === 'intro' && (
                 <motion.div
@@ -456,32 +444,29 @@ export function FirstDateScene({ onContinue }: FirstDateSceneProps) {
               exit={{ opacity: 0, y: 10 }}
               transition={{
                 duration: 0.65,
-                delay: prefersReducedMotion ? 0.15 : 0.45,
+                delay: prefersReducedMotion ? 0.1 : 0.3,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-6 -inset-y-3 rounded-full"
                   style={{
+                    '--anim-dur': '2.8s',
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.75) 0%, rgba(246,214,139,0.45) 60%, transparent 80%)',
-                  }}
-                  animate={{
-                    opacity: [0.55, 0.95, 0.55],
-                    scale: [0.96, 1.05, 0.96],
-                  }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                      'radial-gradient(circle, rgba(244,184,204,0.68) 0%, rgba(246,214,139,0.38) 52%, transparent 74%)',
+                  } as CSSProperties}
                 />
               )}
 
               <motion.button
                 type="button"
                 onClick={handleContinueClick}
+                aria-label="Continue our story to the next chapter"
                 whileTap={{ scale: 0.97 }}
-                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87]"
+                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87] sm:px-8"
                 style={{
                   background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                   boxShadow:

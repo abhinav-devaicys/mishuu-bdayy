@@ -92,15 +92,15 @@ export function MagicEnvelope({ stage, onTap }: MagicEnvelopeProps) {
       >
         {/* Warm aura behind envelope */}
         <motion.div
-          className="pointer-events-none absolute -inset-3 rounded-3xl blur-xl"
+          className="pointer-events-none absolute -inset-6 rounded-3xl"
           animate={{
-            opacity: isOpening ? 0.95 : 0.55,
-            scale: isOpening ? 1.15 : 1,
+            opacity: isOpening ? 0.95 : 0.6,
+            scale: isOpening ? 1.12 : 1,
           }}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.55 }}
           style={{
             background:
-              'radial-gradient(circle, rgba(246,214,139,0.52) 0%, rgba(244,184,204,0.36) 55%, transparent 78%)',
+              'radial-gradient(circle, rgba(246,214,139,0.45) 0%, rgba(244,184,204,0.28) 50%, transparent 72%)',
           }}
         />
 
@@ -161,7 +161,7 @@ export function MagicEnvelope({ stage, onTap }: MagicEnvelopeProps) {
           }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
         >
-          <svg viewBox="0 0 180 66" className="h-full w-full drop-shadow-sm" preserveAspectRatio="none">
+          <svg viewBox="0 0 180 66" className="h-full w-full" preserveAspectRatio="none">
             <path
               d="M2 2 Q90 6 178 2 L90 62 Z"
               fill="#F8D2DF"

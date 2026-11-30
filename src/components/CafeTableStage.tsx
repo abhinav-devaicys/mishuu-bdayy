@@ -23,7 +23,7 @@ export function CafeTableStage({
           y: showTapHint && !burgerTapped ? 0 : 4,
         }}
         transition={{ duration: 0.4 }}
-        className="pointer-events-none -mt-3 mb-1 font-sans text-[11px] font-medium tracking-wide text-[#D96B87]"
+        className="pointer-events-none -mt-3 mb-1 font-sans text-[11px] font-semibold tracking-wide text-[#B84B69]"
       >
         Tap the burger
       </motion.span>
@@ -97,18 +97,18 @@ export function CafeTableStage({
               {/* Soft warm glow around burger */}
               <motion.div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-1 rounded-full blur-md"
+                className="pointer-events-none absolute -inset-3 rounded-full"
                 animate={{
                   opacity: showTapHint && !burgerTapped ? 0.72 : 0.25,
                 }}
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(246,214,139,0.7) 0%, rgba(244,184,204,0.35) 65%, transparent 85%)',
+                    'radial-gradient(circle, rgba(246,214,139,0.62) 0%, rgba(244,184,204,0.28) 54%, transparent 74%)',
                 }}
               />
 
               {/* Cute Burger SVG */}
-              <svg width="56" height="44" viewBox="0 0 60 48" className="relative drop-shadow-sm">
+              <svg width="56" height="44" viewBox="0 0 60 48" className="relative">
                 {/* Cream plate */}
                 <ellipse cx="30" cy="43" rx="26" ry="4.5" fill="#FFF4F0" stroke="#F4B8CC" strokeWidth="1.2" />
                 {/* Bottom bun */}
@@ -164,7 +164,7 @@ export function CafeTableStage({
 
           {/* Right: Plate of Fries */}
           <div aria-hidden="true" className="relative flex flex-col items-center pb-1">
-            <svg width="46" height="40" viewBox="0 0 48 42" className="drop-shadow-xs">
+            <svg width="46" height="40" viewBox="0 0 48 42">
               {/* Plate */}
               <ellipse cx="24" cy="37" rx="20" ry="3.8" fill="#FFF4F0" stroke="#E4D6F5" strokeWidth="1.1" />
               {/* Crispy golden fries sticking out */}

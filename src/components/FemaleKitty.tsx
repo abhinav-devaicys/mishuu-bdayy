@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import femaleKittyImg from '../../images (2).jpg';
 import type { KittyMood } from './ClassroomKitty';
+import { SmoothImage } from './SmoothImage';
 
 interface FemaleKittyProps {
   mood: KittyMood;
 }
 
 export function FemaleKitty({ mood }: FemaleKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -38,8 +38,8 @@ export function FemaleKitty({ mood }: FemaleKittyProps) {
       <motion.span
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.5 }}
-        className="mb-1.5 font-serif text-[14px] font-semibold italic tracking-wide text-[#D96B87]"
+        transition={{ duration: 0.55, delay: prefersReducedMotion ? 0 : 0.25 }}
+        className="mb-1.5 font-serif text-[14px] font-semibold italic tracking-wide text-[#B84B69]"
       >
         That&apos;s you ♡
       </motion.span>
@@ -95,24 +95,26 @@ export function FemaleKitty({ mood }: FemaleKittyProps) {
         }
       >
         <div className="relative h-[112px] w-[112px] sm:h-[124px] sm:w-[124px]">
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <div
-                className="h-full w-full overflow-hidden rounded-full border-2 shadow-md"
-                style={{
-                  borderColor: 'rgba(244, 184, 204, 0.8)',
-                  boxShadow: '0 10px 22px -8px rgba(37, 33, 61, 0.22)',
-                }}
-              >
-                <img
-                  src={femaleKittyImg}
-                  alt="Cute kitty with pink bows sitting at her tuition desk"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImageError(true)}
-                  className="h-full w-full scale-[1.12] object-cover object-center select-none"
-                  draggable={false}
-                />
-              </div>
+          <div className="relative h-full w-full">
+            <div
+              className="h-full w-full overflow-hidden rounded-full border-2 shadow-md"
+              style={{
+                borderColor: 'rgba(244, 184, 204, 0.8)',
+                boxShadow: '0 10px 22px -8px rgba(37, 33, 61, 0.22)',
+              }}
+            >
+              <SmoothImage
+                src={femaleKittyImg}
+                alt="Cute kitty with pink bows sitting at her tuition desk"
+                className="h-full w-full scale-[1.12] object-cover object-center select-none"
+                placeholderClassName="rounded-full bg-[#F4B8CC]/25"
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4B8CC]/30 text-xs text-[#25213D]">
+                    Mishuu
+                  </div>
+                }
+              />
+            </div>
 
               {/* Subtle soft blinks aligned over her eyes */}
               {!prefersReducedMotion && (
@@ -157,33 +159,33 @@ export function FemaleKitty({ mood }: FemaleKittyProps) {
               {/* Shy & surprised rosy blush cheeks */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '26%',
-                  top: '45%',
-                  width: '12%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '25%',
+                  top: '44%',
+                  width: '14%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isSurprised ? 0.65 : isShy ? 0.48 : 0.12,
+                  opacity: isSurprised ? 0.78 : isShy ? 0.58 : 0.16,
                 }}
                 transition={{ duration: 0.5 }}
               />
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '51%',
-                  top: '49%',
-                  width: '12%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '50%',
+                  top: '48%',
+                  width: '14%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isSurprised ? 0.65 : isShy ? 0.48 : 0.12,
+                  opacity: isSurprised ? 0.78 : isShy ? 0.58 : 0.16,
                 }}
                 transition={{ duration: 0.5 }}
               />
@@ -204,12 +206,7 @@ export function FemaleKitty({ mood }: FemaleKittyProps) {
                   <div className="mt-1 h-[2px] w-2.5 rounded-full bg-[#FFF4F0]/65" />
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4B8CC]/30 text-xs text-[#25213D]">
-              Mishuu
-            </div>
-          )}
+          </div>
         </div>
       </motion.div>
     </div>

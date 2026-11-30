@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 export type KittyMood = 'curious' | 'shy' | 'surprised';
 
@@ -9,7 +10,6 @@ interface ClassroomKittyProps {
 }
 
 export function ClassroomKitty({ mood }: ClassroomKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const [earTwitch, setEarTwitch] = useState(false);
   const prefersReducedMotion = useReducedMotion();
@@ -59,8 +59,8 @@ export function ClassroomKitty({ mood }: ClassroomKittyProps) {
       <motion.span
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: 0.35 }}
-        className="mb-1 font-serif text-[14px] font-semibold italic tracking-wide text-[#25213D]/80"
+        transition={{ duration: 0.55, delay: prefersReducedMotion ? 0 : 0.15 }}
+        className="mb-1 font-serif text-[14px] font-semibold italic tracking-wide text-[#25213D]/85"
       >
         That&apos;s me
       </motion.span>
@@ -125,16 +125,18 @@ export function ClassroomKitty({ mood }: ClassroomKittyProps) {
           }
           transition={{ duration: 0.38, ease: 'easeInOut' }}
         >
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <img
-                src={KITTY_IMAGE_SRC}
-                alt="Kitty sitting at a classroom desk holding a notebook"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_10px_18px_rgba(37,33,61,0.16)]"
-                draggable={false}
-              />
+          <div className="relative h-full w-full">
+            <SmoothImage
+              src={KITTY_IMAGE_SRC}
+              alt="Kitty sitting at a classroom desk holding a notebook"
+              className="h-full w-full object-contain object-bottom select-none"
+              placeholderClassName="rounded-2xl bg-[#F4B8CC]/18"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
+                  Kitty
+                </div>
+              }
+            />
 
               {/* Natural soft eye blinks aligned over kitty's eyes */}
               {!prefersReducedMotion && (
@@ -176,40 +178,40 @@ export function ClassroomKitty({ mood }: ClassroomKittyProps) {
                 </>
               )}
 
-              {/* Shy & surprised rosy blush cheeks */}
+              {/* Shy & surprised rosy blush cheeks (radial gradient, zero blur filter) */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '41%',
-                  top: '59%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '40%',
+                  top: '58%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.75) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isSurprised ? 0.65 : isShy ? 0.48 : 0.14,
+                  opacity: isSurprised ? 0.85 : isShy ? 0.65 : 0.25,
                   scale: isSurprised ? 1.18 : 1,
                 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.45 }}
               />
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '70%',
-                  top: '60%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '69%',
+                  top: '59%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.75) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isSurprised ? 0.65 : isShy ? 0.48 : 0.14,
+                  opacity: isSurprised ? 0.85 : isShy ? 0.65 : 0.25,
                   scale: isSurprised ? 1.18 : 1,
                 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.45 }}
               />
 
               {/* Small notebook tucked gently in front of kitty's paws */}
@@ -228,12 +230,7 @@ export function ClassroomKitty({ mood }: ClassroomKittyProps) {
                   <div className="mt-1 h-[2px] w-3 rounded-full bg-[#FFF4F0]/60" />
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
-              Kitty
-            </div>
-          )}
+          </div>
         </motion.div>
       </motion.div>
     </div>

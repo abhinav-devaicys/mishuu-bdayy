@@ -38,22 +38,21 @@ export function BirthdayCake({
 
   return (
     <div className="relative flex flex-col items-center justify-end">
-      {/* Warm Candlelight Glow Halo */}
+      {/* Warm Candlelight Glow Halo (pure radial gradient, no CSS blur) */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-8 left-1/2 h-44 w-52 -translate-x-1/2 rounded-full blur-2xl"
+        className="pointer-events-none absolute -top-12 left-1/2 h-52 w-60 -translate-x-1/2 rounded-full"
         animate={{
-          opacity: anyCandleLit ? (prefersReducedMotion ? 0.7 : [0.58, 0.85, 0.62]) : 0.25,
-          scale: anyCandleLit ? [0.97, 1.04, 0.98] : 0.92,
+          opacity: anyCandleLit ? 0.78 : 0.25,
+          scale: anyCandleLit ? 1.02 : 0.92,
         }}
         transition={{
-          duration: anyCandleLit ? 2.4 : 0.9,
-          repeat: anyCandleLit && !prefersReducedMotion ? Infinity : 0,
+          duration: 0.8,
           ease: 'easeInOut',
         }}
         style={{
           background:
-            'radial-gradient(circle, rgba(246,214,139,0.58) 0%, rgba(244,184,204,0.34) 55%, transparent 80%)',
+            'radial-gradient(circle, rgba(246,214,139,0.48) 0%, rgba(244,184,204,0.24) 50%, transparent 74%)',
         }}
       />
 
@@ -70,7 +69,7 @@ export function BirthdayCake({
             background: 'linear-gradient(135deg, #FFF4F0 0%, #FCE5EE 100%)',
           }}
         >
-          <p className="font-serif text-[12px] font-bold italic tracking-wide text-[#D96B87] sm:text-[13px]">
+          <p className="font-serif text-[12px] font-bold italic tracking-wide text-[#B84B69] sm:text-[13px]">
             Happy Birthday Mishuu
           </p>
         </div>
@@ -82,7 +81,7 @@ export function BirthdayCake({
       </motion.div>
 
       {/* Main Cake Stage */}
-      <div className="relative h-[168px] w-[200px] sm:h-[184px] sm:w-[218px]">
+      <div className="relative h-[158px] w-[186px] sm:h-[184px] sm:w-[218px]">
         {/* Animated Cake Knife slicing gently through the cake */}
         <AnimatePresence>
           {isCutting && (
@@ -99,7 +98,7 @@ export function BirthdayCake({
               transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
               className="pointer-events-none absolute top-14 right-5 z-40"
             >
-              <svg width="78" height="36" viewBox="0 0 84 36" className="drop-shadow-md">
+              <svg width="78" height="36" viewBox="0 0 84 36">
                 {/* Metallic silver-cream blade */}
                 <path
                   d="M4 22 C14 26, 36 25, 52 17 L48 11 L6 17 C3 18, 2 20, 4 22 Z"
@@ -160,7 +159,7 @@ export function BirthdayCake({
         {/* Main Cake SVG (with candles, flames, smoke, frosting drips, and cut notch) */}
         <svg
           viewBox="0 0 200 176"
-          className="relative z-10 h-full w-full overflow-visible drop-shadow-[0_14px_26px_rgba(0,0,0,0.4)]"
+          className="relative z-10 h-full w-full overflow-visible"
           aria-label="Decorated pink and cream birthday cake for Mishuu"
         >
           <defs>
@@ -310,7 +309,7 @@ export function BirthdayCake({
                     }
                     transition={{
                       duration: 1.2 + index * 0.12,
-                      repeat: Infinity,
+                      repeat: prefersReducedMotion ? 0 : Infinity,
                       ease: 'easeInOut',
                     }}
                   >
@@ -355,13 +354,13 @@ export function BirthdayCake({
           {isSliced && (
             <motion.div
               key="separated-cake-slice"
-              initial={{ opacity: 0, x: -16, y: -10, scale: 0.85 }}
-              animate={{ opacity: 1, x: 24, y: 8, scale: 1, rotate: 4 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -16, y: -10, scale: 0.85 }}
+              animate={{ opacity: 1, x: 14, y: 8, scale: 1, rotate: 4 }}
               transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
               aria-hidden="true"
               className="pointer-events-none absolute right-0 bottom-2 z-30"
             >
-              <svg width="64" height="58" viewBox="0 0 64 58" className="drop-shadow-lg">
+              <svg width="64" height="58" viewBox="0 0 64 58">
                 {/* Small side plate */}
                 <ellipse cx="32" cy="48" rx="28" ry="6.5" fill="#FFF4F0" stroke="#F6D68B" strokeWidth="1.5" />
                 {/* Cake slice wedge showing layers */}

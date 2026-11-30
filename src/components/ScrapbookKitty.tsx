@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 export type ScrapbookKittyMood = 'idle' | 'viewing-photo' | 'swiped';
 
@@ -9,7 +10,6 @@ interface ScrapbookKittyProps {
 }
 
 export function ScrapbookKitty({ mood }: ScrapbookKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -63,21 +63,23 @@ export function ScrapbookKitty({ mood }: ScrapbookKittyProps) {
         }
         transition={
           mood === 'idle'
-            ? { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }
+            ? { duration: 4.2, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }
             : { duration: 0.7, ease: [0.16, 1, 0.3, 1] }
         }
       >
         <div className="relative h-[74px] w-[80px] sm:h-[84px] sm:w-[90px]">
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <img
-                src={KITTY_IMAGE_SRC}
-                alt="Kitty admiring the little photo scrapbook"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_8px_14px_rgba(37,33,61,0.14)]"
-                draggable={false}
-              />
+          <div className="relative h-full w-full">
+            <SmoothImage
+              src={KITTY_IMAGE_SRC}
+              alt="Kitty admiring the little photo scrapbook"
+              wrapperClassName="h-full w-full rounded-xl"
+              className="h-full w-full object-contain object-bottom select-none"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#FFF4F0]/80 text-[10px] text-[#25213D]">
+                  Kitty
+                </div>
+              }
+            />
 
               {/* Subtle blinking */}
               {!prefersReducedMotion && (
@@ -122,36 +124,31 @@ export function ScrapbookKitty({ mood }: ScrapbookKittyProps) {
               {/* Warm blush cheeks */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[2px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '41%',
-                  top: '59%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '40%',
+                  top: '58%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
-                animate={{ opacity: isViewing ? 0.68 : 0.32 }}
+                animate={{ opacity: isViewing ? 0.82 : 0.42 }}
                 transition={{ duration: 0.4 }}
               />
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[2px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '70%',
-                  top: '60%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '69%',
+                  top: '59%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
-                animate={{ opacity: isViewing ? 0.68 : 0.32 }}
+                animate={{ opacity: isViewing ? 0.82 : 0.42 }}
                 transition={{ duration: 0.4 }}
               />
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-xl bg-[#FFF4F0]/80 text-[10px] text-[#25213D]">
-              Kitty
-            </div>
-          )}
+          </div>
         </div>
       </motion.div>
     </div>

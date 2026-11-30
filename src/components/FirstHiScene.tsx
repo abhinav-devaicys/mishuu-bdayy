@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { FirstHiKitty } from './FirstHiKitty';
+import { SmoothImage } from './SmoothImage';
 import femaleKittyImg from '../../images (2).jpg';
 
 interface FirstHiSceneProps {
@@ -42,9 +43,16 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
   const [isTransitioningOut, setIsTransitioningOut] = useState(false);
 
   const prefersReducedMotion = useReducedMotion();
+  const introTimersRef = useRef<number[]>([]);
   const timersRef = useRef<number[]>([]);
 
+  const clearIntroTimers = () => {
+    introTimersRef.current.forEach((id) => window.clearTimeout(id));
+    introTimersRef.current = [];
+  };
+
   const clearAllTimers = () => {
+    clearIntroTimers();
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
   };
@@ -53,16 +61,16 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
   useEffect(() => {
     const delays = prefersReducedMotion
       ? [100, 220, 340, 460, 700, 860]
-      : [400, 1600, 2850, 3850, 5600, 7100];
+      : [350, 1450, 2600, 3550, 5200, 6650];
 
-    const ids = delays.map((ms, idx) =>
+    introTimersRef.current = delays.map((ms, idx) =>
       window.setTimeout(() => {
-        setPreStep(idx + 1);
+        setPreStep((prev) => Math.max(prev, idx + 1));
       }, ms),
     );
 
     return () => {
-      ids.forEach((id) => window.clearTimeout(id));
+      clearIntroTimers();
     };
   }, [prefersReducedMotion]);
 
@@ -73,6 +81,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
   const handleTapMessage = () => {
     if (messagePhase !== 'idle' || isTransitioningOut) return;
 
+    clearIntroTimers();
     setMessagePhase('typing');
 
     const typingDelay = prefersReducedMotion ? 220 : 1150;
@@ -113,7 +122,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
   const showContinueButton = postStep >= 4 && !isTransitioningOut;
 
   return (
-    <main className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] select-none">
+    <main className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-5 pt-[max(1.35rem,env(safe-area-inset-top))] pb-[max(1.4rem,env(safe-area-inset-bottom))] select-none sm:px-6">
       {/* Cozy Nighttime Atmosphere: Midnight Violet softened with Cream, Blush & Dream Lavender */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div
@@ -124,46 +133,35 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
           }}
         />
 
-        {/* Dream Lavender & Blush Pink soft night glow */}
+        {/* Dream Lavender & Blush Pink soft night glow (pure radial gradient) */}
         <div
-          className="absolute top-[18%] left-1/2 h-80 w-80 -translate-x-1/2 rounded-full blur-3xl"
+          className="absolute top-[14%] left-1/2 h-96 w-96 -translate-x-1/2 rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(200,184,244,0.22) 0%, rgba(244,184,204,0.16) 48%, transparent 76%)',
+              'radial-gradient(circle, rgba(200,184,244,0.2) 0%, rgba(244,184,204,0.14) 46%, transparent 72%)',
           }}
         />
 
         {/* Warm Birthday Cream halo behind the floating phone */}
-        <motion.div
-          className="absolute top-[46%] left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.45 }
-              : { opacity: [0.35, 0.55, 0.35], scale: [0.96, 1.04, 0.96] }
-          }
-          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+        <div
+          className="anim-gpu-pulse absolute top-[46%] left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(255,244,240,0.24) 0%, rgba(244,184,204,0.2) 50%, transparent 78%)',
+              'radial-gradient(circle, rgba(255,244,240,0.2) 0%, rgba(244,184,204,0.16) 48%, transparent 72%)',
+            animationDuration: '4.5s',
           }}
         />
 
-        {/* Tiny twinkling stars */}
+        {/* Tiny twinkling stars (GPU CSS keyframes) */}
         {NIGHT_STARS.map((star) => (
-          <motion.div
+          <div
             key={star.id}
-            className="absolute"
-            style={{ left: star.x, top: star.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.65 }
-                : { opacity: [0.25, 0.9, 0.3], y: [0, -5, 0], scale: [0.9, 1.1, 0.9] }
-            }
-            transition={{
-              duration: star.duration,
-              delay: star.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
+            className="anim-gpu-twinkle absolute"
+            style={{
+              left: star.x,
+              top: star.y,
+              animationDuration: `${star.duration}s`,
+              animationDelay: `${star.delay}s`,
             }}
           >
             <svg width={star.size} height={star.size} viewBox="0 0 24 24" fill="none">
@@ -173,31 +171,25 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                 fillOpacity="0.82"
               />
             </svg>
-          </motion.div>
+          </div>
         ))}
 
-        {/* Gentle floating hearts */}
+        {/* Gentle floating hearts (GPU CSS keyframes) */}
         {NIGHT_HEARTS.map((heart) => (
-          <motion.div
+          <div
             key={heart.id}
-            className="absolute"
-            style={{ left: heart.x, top: heart.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.35 }
-                : { opacity: [0.18, 0.46, 0.18], y: [0, -9, 0], rotate: [-5, 5, -5] }
-            }
-            transition={{
-              duration: heart.duration,
-              delay: heart.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
+            className="anim-gpu-heart absolute"
+            style={{
+              left: heart.x,
+              top: heart.y,
+              animationDuration: `${heart.duration}s`,
+              animationDelay: `${heart.delay}s`,
             }}
           >
             <svg width={heart.size} height={heart.size} viewBox="0 0 24 24" fill={heart.color}>
               <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
             </svg>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -212,7 +204,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
       >
         {/* Top Story Reveal Area */}
         <div className="flex w-full flex-col items-center pt-1 text-center">
-          <p className="font-sans text-[12px] font-medium tracking-[0.08em] text-[#C8B8F4]/75">
+          <p className="font-sans text-[12px] font-medium tracking-[0.08em] text-[#C8B8F4]/90">
             Chapter 2 · The First “Hi”
           </p>
 
@@ -258,7 +250,8 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                       y: preStep >= 4 ? 0 : 6,
                     }}
                     transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-                    className="py-0.5 font-serif text-[2rem] leading-none font-semibold text-[#F6D68B] drop-shadow-[0_2px_14px_rgba(246,214,139,0.35)] sm:text-[2.2rem]"
+                    className="py-0.5 font-serif text-[2rem] leading-none font-semibold text-[#F6D68B] sm:text-[2.2rem]"
+                    style={{ textShadow: '0 2px 12px rgba(246,214,139,0.35)' }}
                   >
                     ‘Hi’
                   </motion.p>
@@ -351,9 +344,9 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
             className="relative z-10 flex items-center justify-center"
             initial={false}
             animate={{
-              x: messagePhase === 'revealed' ? -52 : 0,
+              x: messagePhase === 'revealed' ? -44 : 0,
             }}
-            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           >
             {/* Gentle float */}
             <motion.div
@@ -362,22 +355,22 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                   ? undefined
                   : { y: [0, -6, 0] }
               }
-              transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+              transition={{ duration: 4.2, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
               className="relative"
             >
-              {/* Soft outer storybook glow */}
+              {/* Soft outer storybook glow (pure radial gradient) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-3 rounded-[38px] blur-xl"
+                className="pointer-events-none absolute -inset-6 rounded-[38px]"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(244,184,204,0.42) 0%, rgba(200,184,244,0.28) 55%, transparent 80%)',
+                    'radial-gradient(circle, rgba(244,184,204,0.38) 0%, rgba(200,184,244,0.22) 52%, transparent 74%)',
                 }}
               />
 
               {/* Cute Instagram-style Storybook DM Phone Shell */}
               <div
-                className="relative flex h-[234px] w-[192px] flex-col justify-between overflow-hidden rounded-[30px] border-2 px-3 pt-2.5 pb-2.5 shadow-xl sm:h-[250px] sm:w-[204px]"
+                className="relative flex h-[230px] w-[184px] flex-col justify-between overflow-hidden rounded-[30px] border-2 px-3 pt-2.5 pb-2.5 shadow-xl sm:h-[250px] sm:w-[204px]"
                 style={{
                   background:
                     'linear-gradient(170deg, #FFF9F7 0%, #FFF2F6 60%, #F4EEFD 100%)',
@@ -403,17 +396,19 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                     >
                       <path d="M15 18l-6-6 6-6" />
                     </svg>
-                    <img
-                      src={femaleKittyImg}
-                      alt="Mishuu avatar"
-                      referrerPolicy="no-referrer"
-                      className="h-6 w-6 rounded-full border border-[#F4B8CC] object-cover"
-                    />
+                    <div className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-[#F4B8CC]">
+                      <SmoothImage
+                        src={femaleKittyImg}
+                        alt="Mishuu avatar"
+                        className="h-full w-full object-cover"
+                        placeholderClassName="rounded-full bg-[#F4B8CC]/30"
+                      />
+                    </div>
                     <div className="flex flex-col text-left leading-none">
                       <span className="font-sans text-[11px] font-semibold text-[#25213D]">
                         Mishuu ♡
                       </span>
-                      <span className="mt-0.5 font-sans text-[8.5px] font-medium text-[#25213D]/45">
+                      <span className="mt-0.5 font-sans text-[8.5px] font-medium text-[#25213D]/65">
                         Direct Message
                       </span>
                     </div>
@@ -433,7 +428,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
 
                 {/* Chat Messages Area (Outgoing from Me on the right) */}
                 <div className="relative flex flex-1 flex-col justify-end gap-1.5 py-2">
-                  <span className="mb-auto pt-1 text-center font-sans text-[8.5px] font-medium tracking-wide text-[#25213D]/38">
+                  <span className="mb-auto pt-1 text-center font-sans text-[8.5px] font-medium tracking-wide text-[#25213D]/60">
                     That night
                   </span>
 
@@ -481,7 +476,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                         ease: 'easeInOut',
                       }}
                       whileTap={messagePhase === 'idle' ? { scale: 0.94 } : undefined}
-                      className="relative inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-[18px] rounded-br-[5px] px-4 py-1.5 text-right shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B87] disabled:cursor-default"
+                      className="relative inline-flex min-h-[44px] min-w-[64px] cursor-pointer items-center justify-center rounded-[18px] rounded-br-[5px] px-4 py-1.5 text-right shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B87] disabled:cursor-default"
                       style={{
                         background:
                           'linear-gradient(135deg, #9C83EE 0%, #D96B87 100%)',
@@ -501,11 +496,11 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                       <motion.span
                         initial={false}
                         animate={{
-                          opacity: showTapCue ? 0.9 : 0,
+                          opacity: showTapCue ? 0.95 : 0,
                           y: showTapCue ? 0 : 4,
                         }}
                         transition={{ duration: 0.45 }}
-                        className="pointer-events-none mt-1.5 pr-1 font-sans text-[10px] font-medium tracking-wide text-[#D96B87]"
+                        className="pointer-events-none mt-1.5 pr-1 font-sans text-[10px] font-semibold tracking-wide text-[#B84B69]"
                       >
                         Tap the message
                       </motion.span>
@@ -544,7 +539,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                                   transition={{
                                     duration: 0.65,
                                     delay: d,
-                                    repeat: Infinity,
+                                    repeat: prefersReducedMotion ? 0 : Infinity,
                                     ease: 'easeInOut',
                                   }}
                                 />
@@ -566,7 +561,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                             <motion.div
                               initial={{ scale: 0, opacity: 0 }}
                               animate={{ scale: 1, opacity: 1 }}
-                              transition={{ delay: 0.3, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                              transition={{ delay: prefersReducedMotion ? 0 : 0.25, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                               className="absolute -bottom-2 -left-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#FFF4F0] shadow-xs"
                             >
                               <svg width="9" height="9" viewBox="0 0 24 24" fill="#D96B87">
@@ -577,7 +572,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                         </div>
 
                         {messagePhase === 'revealed' && (
-                          <span className="mt-1.5 pr-1 font-sans text-[8.5px] font-medium text-[#25213D]/42">
+                          <span className="mt-1.5 pr-1 font-sans text-[8.5px] font-medium text-[#25213D]/65">
                             Seen ♡
                           </span>
                         )}
@@ -608,7 +603,7 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
                         <path d="M5 7h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
                       </svg>
                     </span>
-                    <span className="font-sans text-[9.5px] text-[#25213D]/42">
+                    <span className="font-sans text-[9.5px] text-[#25213D]/60">
                       Message…
                     </span>
                   </div>
@@ -649,18 +644,13 @@ export function FirstHiScene({ onContinue }: FirstHiSceneProps) {
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-8 -inset-y-3 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.65) 0%, rgba(200,184,244,0.35) 60%, transparent 80%)',
+                      'radial-gradient(circle, rgba(244,184,204,0.55) 0%, rgba(200,184,244,0.28) 55%, transparent 76%)',
                   }}
-                  animate={{
-                    opacity: [0.5, 0.9, 0.5],
-                    scale: [0.96, 1.05, 0.96],
-                  }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                 />
               )}
 

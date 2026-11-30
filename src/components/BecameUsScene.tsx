@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BecameUsKitty } from './BecameUsKitty';
 import { MemoryGiftBox } from './MemoryGiftBox';
@@ -40,9 +40,15 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
 
   const prefersReducedMotion = useReducedMotion();
   const timersRef = useRef<number[]>([]);
+  const introTimersRef = useRef<number[]>([]);
 
   const pushTimer = (id: number) => {
     timersRef.current.push(id);
+  };
+
+  const clearIntroTimers = () => {
+    introTimersRef.current.forEach((id) => window.clearTimeout(id));
+    introTimersRef.current = [];
   };
 
   useEffect(() => {
@@ -51,14 +57,15 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
       : [400, 1650, 2950, 4450, 5850, 7450];
 
     delays.forEach((ms, idx) => {
-      pushTimer(
+      introTimersRef.current.push(
         window.setTimeout(() => {
-          setVisibleLines(idx + 1);
+          setVisibleLines((prev) => Math.max(prev, idx + 1));
         }, ms),
       );
     });
 
     return () => {
+      clearIntroTimers();
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
     };
@@ -66,6 +73,7 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
 
   const handleOpenGift = () => {
     if (giftOpened || isTransitioningOut) return;
+    clearIntroTimers();
     setGiftOpened(true);
     setVisibleLines(6);
 
@@ -97,7 +105,7 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
   const showContinueButton = giftOpened && finalLineVisible && !isTransitioningOut;
 
   return (
-    <main className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.35rem,env(safe-area-inset-bottom))] select-none">
+    <main className="relative flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.35rem,env(safe-area-inset-bottom))] select-none sm:px-6">
       {/* Blush-Pink & Lavender Sunset Background */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div
@@ -108,38 +116,31 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
           }}
         />
 
-        {/* Warm romantic sunset horizon glow */}
-        <motion.div
-          className="absolute top-[38%] left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.65 }
-              : { opacity: [0.55, 0.82, 0.55], scale: [0.96, 1.05, 0.96] }
-          }
-          transition={{ duration: 5.0, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background:
-              'radial-gradient(circle, rgba(246,214,139,0.52) 0%, rgba(244,184,204,0.42) 52%, transparent 78%)',
-          }}
-        />
+        {/* Warm romantic sunset horizon glow (pure radial gradient, no CSS blur filter) */}
+        <div
+          className="pointer-events-none absolute top-[38%] left-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2"
+        >
+          <div
+            className={`h-full w-full rounded-full ${prefersReducedMotion ? 'opacity-65' : 'anim-gpu-pulse'}`}
+            style={{
+              '--anim-dur': '5s',
+              background:
+                'radial-gradient(circle, rgba(246,214,139,0.46) 0%, rgba(244,184,204,0.34) 45%, transparent 72%)',
+            } as CSSProperties}
+          />
+        </div>
 
-        {/* Delicate stars */}
+        {/* Delicate stars (GPU CSS animation) */}
         {SUNSET_STARS.map((star) => (
-          <motion.div
+          <div
             key={star.id}
-            className="absolute"
-            style={{ left: star.x, top: star.y }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.5 }
-                : { opacity: [0.22, 0.82, 0.25], y: [0, -5, 0], scale: [0.9, 1.1, 0.9] }
-            }
-            transition={{
-              duration: star.duration,
-              delay: star.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+            className={`absolute ${prefersReducedMotion ? 'opacity-50' : 'anim-gpu-twinkle'}`}
+            style={{
+              left: star.x,
+              top: star.y,
+              '--anim-dur': `${star.duration}s`,
+              '--anim-delay': `${star.delay}s`,
+            } as CSSProperties}
           >
             <svg width={star.size} height={star.size} viewBox="0 0 24 24" fill="none">
               <path
@@ -148,33 +149,23 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
                 fillOpacity="0.82"
               />
             </svg>
-          </motion.div>
+          </div>
         ))}
 
-        {/* Tiny glowing dust particles */}
+        {/* Tiny glowing dust particles (GPU CSS animation) */}
         {GLOWING_PARTICLES.map((p) => (
-          <motion.span
+          <span
             key={p.id}
-            className="absolute rounded-full"
+            className={`absolute rounded-full ${prefersReducedMotion ? 'opacity-45' : 'anim-gpu-twinkle'}`}
             style={{
               left: p.x,
               top: p.y,
-              width: p.size,
-              height: p.size,
-              backgroundColor: '#F6D68B',
-              boxShadow: '0 0 10px rgba(246, 214, 139, 0.85)',
-            }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.45 }
-                : { opacity: [0.2, 0.78, 0.2], y: [0, -10, 0] }
-            }
-            transition={{
-              duration: p.duration,
-              delay: p.delay,
-              repeat: prefersReducedMotion ? 0 : Infinity,
-              ease: 'easeInOut',
-            }}
+              width: p.size * 2.2,
+              height: p.size * 2.2,
+              background: 'radial-gradient(circle, rgba(246,214,139,0.95) 0%, rgba(246,214,139,0.35) 55%, transparent 80%)',
+              '--anim-dur': `${p.duration}s`,
+              '--anim-delay': `${p.delay}s`,
+            } as CSSProperties}
           />
         ))}
       </div>
@@ -190,11 +181,14 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
       >
         {/* Top Date Label & Story Reveal */}
         <div className="flex w-full flex-col items-center pt-0.5 text-center">
-          <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/65">
+          <p className="font-sans text-[11px] font-semibold tracking-[0.14em] text-[#25213D]/75">
             28 MAY · THE DAY WE BECAME US
           </p>
 
-          <div className="mt-2 flex min-h-[168px] w-full flex-col items-center justify-start px-1 sm:min-h-[184px]">
+          <div
+            aria-live="polite"
+            className="mt-2 flex min-h-[168px] w-full flex-col items-center justify-start px-1 sm:min-h-[184px]"
+          >
             <AnimatePresence mode="wait">
               {!giftOpened ? (
                 <motion.div
@@ -294,36 +288,32 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
           {/* Wall Clock at 12:00 AM above the bed (Abhinav's birthday midnight) */}
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-[174px] left-7 z-0 flex flex-col items-center sm:bottom-[192px] sm:left-9"
+            className="pointer-events-none absolute bottom-[168px] left-4 z-0 flex flex-col items-center sm:bottom-[192px] sm:left-9"
             animate={
               prefersReducedMotion
                 ? { opacity: 1 }
                 : giftOpened
                   ? { scale: [1, 1.07, 1.02], y: [0, -3, 0] }
-                  : { y: [0, -2, 0] }
+                  : { opacity: 1, scale: 1, y: 0 }
             }
-            transition={
-              giftOpened
-                ? { duration: 1.1, ease: [0.16, 1, 0.3, 1] }
-                : { duration: 5.2, repeat: Infinity, ease: 'easeInOut' }
-            }
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           >
             {/* Warm midnight clock halo */}
             <motion.div
-              className="absolute -inset-3 rounded-full blur-md"
+              className="absolute -inset-5 rounded-full"
               animate={{
-                opacity: giftOpened ? 0.85 : 0.45,
-                scale: giftOpened ? 1.18 : 1,
+                opacity: giftOpened ? 0.85 : 0.48,
+                scale: giftOpened ? 1.15 : 1,
               }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.55 }}
               style={{
                 background:
-                  'radial-gradient(circle, rgba(246,214,139,0.7) 0%, rgba(244,184,204,0.3) 60%, transparent 80%)',
+                  'radial-gradient(circle, rgba(246,214,139,0.62) 0%, rgba(244,184,204,0.24) 55%, transparent 74%)',
               }}
             />
 
             {/* Clock face */}
-            <div className="relative flex items-center justify-center drop-shadow-[0_6px_14px_rgba(37,33,61,0.12)]">
+            <div className="relative flex items-center justify-center">
               <svg width="58" height="58" viewBox="0 0 60 60">
                 <circle
                   cx="30"
@@ -353,7 +343,7 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
               </svg>
             </div>
 
-            <span className="mt-1 font-sans text-[10px] font-semibold tracking-[0.12em] text-[#25213D]/70">
+            <span className="mt-1 font-sans text-[10px] font-semibold tracking-[0.12em] text-[#25213D]/75">
               12:00 AM ♡
             </span>
           </motion.div>
@@ -361,10 +351,10 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
           {/* Soft pastel bedroom floor / rug shadow anchoring bed & gift */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 bottom-1 z-0 h-7 rounded-full blur-md"
+            className="pointer-events-none absolute inset-x-0 -bottom-1 z-0 h-11 rounded-full"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(200,184,244,0.48) 0%, rgba(244,184,204,0.34) 55%, transparent 80%)',
+                'radial-gradient(ellipse at center, rgba(200,184,244,0.42) 0%, rgba(244,184,204,0.28) 52%, transparent 74%)',
             }}
           />
 
@@ -436,32 +426,29 @@ export function BecameUsScene({ onContinue }: BecameUsSceneProps) {
               exit={{ opacity: 0, y: 10 }}
               transition={{
                 duration: 0.65,
-                delay: prefersReducedMotion ? 0.15 : 0.7,
+                delay: prefersReducedMotion ? 0.1 : 0.35,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="relative flex w-full justify-center"
             >
               {!prefersReducedMotion && (
-                <motion.span
+                <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-10 -inset-y-1 rounded-full blur-xl"
+                  className="anim-gpu-pulse pointer-events-none absolute inset-x-6 -inset-y-3 rounded-full"
                   style={{
+                    '--anim-dur': '2.8s',
                     background:
-                      'radial-gradient(circle, rgba(244,184,204,0.75) 0%, rgba(246,214,139,0.45) 60%, transparent 80%)',
-                  }}
-                  animate={{
-                    opacity: [0.55, 0.95, 0.55],
-                    scale: [0.96, 1.05, 0.96],
-                  }}
-                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                      'radial-gradient(circle, rgba(244,184,204,0.68) 0%, rgba(246,214,139,0.38) 52%, transparent 74%)',
+                  } as CSSProperties}
                 />
               )}
 
               <motion.button
                 type="button"
                 onClick={handleContinueClick}
+                aria-label="And then we became us — continue to next chapter"
                 whileTap={{ scale: 0.97 }}
-                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-8 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87]"
+                className="relative inline-flex min-h-[52px] cursor-pointer items-center justify-center rounded-full px-7 py-3.5 font-sans text-[15px] font-semibold tracking-[0.01em] text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D96B87] sm:px-8"
                 style={{
                   background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                   boxShadow:

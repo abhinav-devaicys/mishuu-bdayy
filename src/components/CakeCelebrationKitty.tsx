@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 interface CakeCelebrationKittyProps {
   celebrateBurst: boolean;
 }
 
 const KITTY_HEARTS = [
-  { id: 'ckh1', x: -16, y: -22, delay: 0.1, duration: 3.0, size: 12, color: '#F4B8CC' },
-  { id: 'ckh2', x: 18, y: -32, delay: 0.9, duration: 3.3, size: 11, color: '#F6D68B' },
-  { id: 'ckh3', x: -4, y: -42, delay: 1.7, duration: 3.1, size: 13, color: '#D96B87' },
+  { id: 'ckh1', left: '26%', delay: '0.1s', duration: '3.0s', size: 12, color: '#F4B8CC' },
+  { id: 'ckh2', left: '66%', delay: '0.9s', duration: '3.3s', size: 11, color: '#F6D68B' },
+  { id: 'ckh3', left: '46%', delay: '1.7s', duration: '3.1s', size: 13, color: '#D96B87' },
 ];
 
 export function CakeCelebrationKitty({ celebrateBurst }: CakeCelebrationKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -37,29 +37,20 @@ export function CakeCelebrationKitty({ celebrateBurst }: CakeCelebrationKittyPro
       {/* Tiny floating hearts around celebrating kitty */}
       {!prefersReducedMotion &&
         KITTY_HEARTS.map((heart) => (
-          <motion.div
+          <div
             key={heart.id}
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-1/2 z-30 -translate-x-1/2"
-            initial={{ opacity: 0, x: heart.x * 0.4, y: 0, scale: 0.5 }}
-            animate={{
-              opacity: [0, 0.9, 0.7, 0],
-              x: heart.x,
-              y: [0, heart.y * 0.65, heart.y],
-              scale: [0.5, 1.1, 0.85],
-            }}
-            transition={{
-              duration: heart.duration,
-              delay: heart.delay,
-              repeat: Infinity,
-              repeatDelay: 0.6,
-              ease: 'easeOut',
+            className="anim-gpu-heart pointer-events-none absolute -top-5 z-30"
+            style={{
+              left: heart.left,
+              animationDuration: heart.duration,
+              animationDelay: heart.delay,
             }}
           >
             <svg width={heart.size} height={heart.size} viewBox="0 0 24 24" fill={heart.color}>
               <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
             </svg>
-          </motion.div>
+          </div>
         ))}
 
       {/* Celebrating kitty with cute little bounce */}
@@ -82,20 +73,22 @@ export function CakeCelebrationKitty({ celebrateBurst }: CakeCelebrationKittyPro
         transition={
           celebrateBurst
             ? { duration: 1.0, ease: [0.16, 1, 0.3, 1] }
-            : { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }
+            : { duration: 2.8, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }
         }
       >
         <div className="relative h-[100px] w-[108px] sm:h-[114px] sm:w-[124px]">
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <img
-                src={KITTY_IMAGE_SRC}
-                alt="Kitty celebrating Mishuu's birthday beside the cake"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_10px_20px_rgba(0,0,0,0.35)]"
-                draggable={false}
-              />
+          <div className="relative h-full w-full">
+            <SmoothImage
+              src={KITTY_IMAGE_SRC}
+              alt="Kitty celebrating Mishuu's birthday beside the cake"
+              wrapperClassName="h-full w-full rounded-2xl"
+              className="h-full w-full object-contain object-bottom select-none"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/15 text-xs text-[#FFF4F0]">
+                  Kitty
+                </div>
+              }
+            />
 
               {/* Natural blinking */}
               {!prefersReducedMotion && (
@@ -137,37 +130,32 @@ export function CakeCelebrationKitty({ celebrateBurst }: CakeCelebrationKittyPro
                 </>
               )}
 
-              {/* Warm blush cheeks */}
+              {/* Warm blush cheeks (radial gradient, zero blur filter) */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[2.5px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '41%',
+                  left: '40%',
+                  top: '58%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.75) 0%, transparent 72%)',
+                  opacity: celebrateBurst ? 0.9 : 0.6,
+                }}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute rounded-full"
+                style={{
+                  left: '69%',
                   top: '59%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
-                  opacity: celebrateBurst ? 0.72 : 0.45,
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.75) 0%, transparent 72%)',
+                  opacity: celebrateBurst ? 0.9 : 0.6,
                 }}
               />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[2.5px]"
-                style={{
-                  left: '70%',
-                  top: '60%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
-                  opacity: celebrateBurst ? 0.72 : 0.45,
-                }}
-              />
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/15 text-xs text-[#FFF4F0]">
-              Kitty
-            </div>
-          )}
+          </div>
         </div>
       </motion.div>
     </div>

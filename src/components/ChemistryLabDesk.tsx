@@ -40,7 +40,8 @@ export function ChemistryLabDesk({
             <button
               type="button"
               onClick={onToggleSecretNote}
-              className="mt-1 inline-flex min-h-[28px] cursor-pointer items-center justify-center px-2 font-sans text-[10px] font-semibold tracking-wide text-[#D96B87]"
+              aria-label="Close secret note"
+              className="mt-1 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full px-3 font-sans text-[11px] font-semibold tracking-wide text-[#B84B69] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B87]"
             >
               Close ♡
             </button>
@@ -58,7 +59,7 @@ export function ChemistryLabDesk({
             y: showMoleculeHint && !moleculesBonded ? 0 : 4,
           }}
           transition={{ duration: 0.4 }}
-          className="pointer-events-none absolute -top-2 font-sans text-[11px] font-medium tracking-wide text-[#D96B87]"
+          className="pointer-events-none absolute -top-2 font-sans text-[11px] font-semibold tracking-wide text-[#B84B69]"
         >
           Tap the molecules
         </motion.span>
@@ -103,7 +104,6 @@ export function ChemistryLabDesk({
                 height="20"
                 viewBox="0 0 24 24"
                 fill="#D96B87"
-                className="drop-shadow-[0_0_10px_rgba(246,214,139,0.9)]"
               >
                 <path d="M12 20.8C11.6 20.8 11.2 20.6 10.9 20.4C5.4 15.6 2 12.6 2 8.7C2 5.6 4.4 3.2 7.5 3.2C9.3 3.2 11 4.1 12 5.4C13 4.1 14.7 3.2 16.5 3.2C19.6 3.2 22 5.6 22 8.7C22 12.6 18.6 15.6 13.1 20.4C12.8 20.6 12.4 20.8 12 20.8Z" />
               </svg>
@@ -225,7 +225,7 @@ export function ChemistryLabDesk({
                 ? undefined
                 : { rotate: [4, 7, 4], y: [0, -1.5, 0] }
             }
-            transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+            transition={{ duration: 3.6, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }}
             whileTap={{ scale: 0.92 }}
             className="relative flex min-h-[48px] min-w-[44px] cursor-pointer items-end justify-center pb-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D96B87]"
           >

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { KITTY_IMAGE_SRC } from './KittyCharacter';
+import { SmoothImage } from './SmoothImage';
 
 export type LettersKittyMood =
   | 'waiting'
@@ -13,7 +14,6 @@ interface LettersDeskKittyProps {
 }
 
 export function LettersDeskKitty({ mood }: LettersDeskKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -45,7 +45,7 @@ export function LettersDeskKitty({ mood }: LettersDeskKittyProps) {
             aria-hidden="true"
             initial={{ opacity: 0, y: 6, scale: 0.4 }}
             animate={{ opacity: [0, 1, 0.85, 0], y: [6, -14, -24], scale: [0.5, 1.15, 0.9] }}
-            transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 0.5, ease: 'easeOut' }}
+            transition={{ duration: 2.2, repeat: prefersReducedMotion ? 0 : Infinity, repeatDelay: 0.5, ease: 'easeOut' }}
             className="pointer-events-none absolute -top-2 right-1 z-30"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="#D96B87">
@@ -71,20 +71,22 @@ export function LettersDeskKitty({ mood }: LettersDeskKittyProps) {
         transition={
           mood === 'bringing-final'
             ? { duration: 0.85, ease: [0.16, 1, 0.3, 1] }
-            : { duration: 4.0, repeat: Infinity, ease: 'easeInOut' }
+            : { duration: 4.0, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' }
         }
       >
         <div className="relative h-[96px] w-[104px] sm:h-[108px] sm:w-[116px]">
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <img
-                src={KITTY_IMAGE_SRC}
-                alt="Kitty sitting beside the letter desk holding an envelope"
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="h-full w-full object-contain object-bottom select-none drop-shadow-[0_8px_16px_rgba(37,33,61,0.16)]"
-                draggable={false}
-              />
+          <div className="relative h-full w-full">
+            <SmoothImage
+              src={KITTY_IMAGE_SRC}
+              alt="Kitty sitting beside the letter desk holding an envelope"
+              wrapperClassName="h-full w-full rounded-2xl"
+              className="h-full w-full object-contain object-bottom select-none"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
+                  Kitty
+                </div>
+              }
+            />
 
               {/* Subtle blinking */}
               {!prefersReducedMotion && (
@@ -129,28 +131,28 @@ export function LettersDeskKitty({ mood }: LettersDeskKittyProps) {
               {/* Warm blush cheeks */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[2.5px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '41%',
-                  top: '59%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '40%',
+                  top: '58%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
-                animate={{ opacity: isWarm ? 0.72 : 0.3 }}
+                animate={{ opacity: isWarm ? 0.86 : 0.38 }}
                 transition={{ duration: 0.45 }}
               />
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[2.5px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '70%',
-                  top: '60%',
-                  width: '13%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '69%',
+                  top: '59%',
+                  width: '15%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.78) 0%, transparent 72%)',
                 }}
-                animate={{ opacity: isWarm ? 0.72 : 0.3 }}
+                animate={{ opacity: isWarm ? 0.86 : 0.38 }}
                 transition={{ duration: 0.45 }}
               />
 
@@ -165,7 +167,7 @@ export function LettersDeskKitty({ mood }: LettersDeskKittyProps) {
                 }
                 transition={{ duration: 0.6 }}
               >
-                <svg width="26" height="20" viewBox="0 0 28 22" className="drop-shadow-xs">
+                <svg width="26" height="20" viewBox="0 0 28 22">
                   <rect
                     x="1"
                     y="2"
@@ -187,12 +189,7 @@ export function LettersDeskKitty({ mood }: LettersDeskKittyProps) {
                   <circle cx="14" cy="11.5" r="2.6" fill="#D96B87" />
                 </svg>
               </motion.div>
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-2xl bg-[#FFF4F0]/80 text-xs text-[#25213D]">
-              Kitty
-            </div>
-          )}
+          </div>
         </div>
       </motion.div>
     </div>

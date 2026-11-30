@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { SmoothImage } from './SmoothImage';
 import femaleKittyImg from '../../images (2).jpg';
 
 export type CafeFemaleReaction =
@@ -20,7 +21,6 @@ const LOL_BUBBLES = [
 ];
 
 export function CafeFemaleKitty({ reaction }: CafeFemaleKittyProps) {
-  const [imageError, setImageError] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -88,9 +88,9 @@ export function CafeFemaleKitty({ reaction }: CafeFemaleKittyProps) {
       return { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const };
     }
     if (isLaughing) {
-      return { duration: 1.05, repeat: Infinity, ease: 'easeInOut' as const };
+      return { duration: 1.05, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' as const };
     }
-    return { duration: 4.4, repeat: Infinity, ease: 'easeInOut' as const };
+    return { duration: 4.4, repeat: prefersReducedMotion ? 0 : Infinity, ease: 'easeInOut' as const };
   };
 
   return (
@@ -164,7 +164,7 @@ export function CafeFemaleKitty({ reaction }: CafeFemaleKittyProps) {
             }}
             transition={{
               duration: 2.6,
-              repeat: Infinity,
+              repeat: prefersReducedMotion ? 0 : Infinity,
               repeatDelay: 0.8,
               ease: 'easeOut',
             }}
@@ -186,24 +186,26 @@ export function CafeFemaleKitty({ reaction }: CafeFemaleKittyProps) {
         transition={getBodyTransition()}
       >
         <div className="relative h-[98px] w-[98px] sm:h-[112px] sm:w-[112px]">
-          {!imageError ? (
-            <div className="relative h-full w-full">
-              <div
-                className="h-full w-full overflow-hidden rounded-full border-2 shadow-md"
-                style={{
-                  borderColor: 'rgba(244, 184, 204, 0.88)',
-                  boxShadow: '0 10px 22px -8px rgba(37, 33, 61, 0.2)',
-                }}
-              >
-                <img
-                  src={femaleKittyImg}
-                  alt="Madhvi's kitty sitting across the café table laughing"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImageError(true)}
-                  className="h-full w-full scale-[1.12] object-cover object-center select-none"
-                  draggable={false}
-                />
-              </div>
+          <div className="relative h-full w-full">
+            <div
+              className="h-full w-full overflow-hidden rounded-full border-2 shadow-md"
+              style={{
+                borderColor: 'rgba(244, 184, 204, 0.88)',
+                boxShadow: '0 10px 22px -8px rgba(37, 33, 61, 0.2)',
+              }}
+            >
+              <SmoothImage
+                src={femaleKittyImg}
+                alt="Madhvi's kitty sitting across the café table laughing"
+                wrapperClassName="h-full w-full rounded-full"
+                className="h-full w-full scale-[1.12] object-cover object-center select-none"
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4B8CC]/30 text-xs text-[#25213D]">
+                    Mishuu
+                  </div>
+                }
+              />
+            </div>
 
               {/* Natural blinking when not laughing */}
               {!prefersReducedMotion && !isLaughing && (
@@ -282,44 +284,39 @@ export function CafeFemaleKitty({ reaction }: CafeFemaleKittyProps) {
               {/* Rosy blush cheeks (brighter when laughing) */}
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '26%',
-                  top: '45%',
-                  width: '12%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '25%',
+                  top: '44%',
+                  width: '14%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.8) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isLaughing ? 0.78 : isFondSmile ? 0.55 : 0.28,
-                  scale: isLaughing ? 1.2 : 1,
+                  opacity: isLaughing ? 0.92 : isFondSmile ? 0.66 : 0.36,
+                  scale: isLaughing ? 1.18 : 1,
                 }}
                 transition={{ duration: 0.35 }}
               />
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute rounded-full blur-[3px]"
+                className="pointer-events-none absolute rounded-full"
                 style={{
-                  left: '51%',
-                  top: '49%',
-                  width: '12%',
-                  height: '7%',
-                  backgroundColor: '#D96B87',
+                  left: '50%',
+                  top: '48%',
+                  width: '14%',
+                  height: '9%',
+                  background: 'radial-gradient(circle, rgba(217,107,135,0.8) 0%, transparent 72%)',
                 }}
                 initial={false}
                 animate={{
-                  opacity: isLaughing ? 0.78 : isFondSmile ? 0.55 : 0.28,
-                  scale: isLaughing ? 1.2 : 1,
+                  opacity: isLaughing ? 0.92 : isFondSmile ? 0.66 : 0.36,
+                  scale: isLaughing ? 1.18 : 1,
                 }}
                 transition={{ duration: 0.35 }}
               />
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center rounded-full bg-[#F4B8CC]/30 text-xs text-[#25213D]">
-              Mishuu
-            </div>
-          )}
+          </div>
         </div>
       </motion.div>
     </div>

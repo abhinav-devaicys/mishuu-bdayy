@@ -224,13 +224,13 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                   }}
                   aria-label="Open final letter envelope from Abhinav"
                 >
-                  {/* Soft golden aura behind envelope */}
+                  {/* Soft golden aura behind envelope (pure radial gradient) */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -inset-3 -z-10 rounded-3xl opacity-70 blur-xl transition-opacity group-hover:opacity-95"
+                    className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl opacity-80 transition-opacity group-hover:opacity-100"
                     style={{
                       background:
-                        'radial-gradient(circle, rgba(246,214,139,0.4) 0%, rgba(244,184,204,0.22) 65%, transparent 85%)',
+                        'radial-gradient(circle, rgba(246,214,139,0.34) 0%, rgba(244,184,204,0.18) 58%, transparent 78%)',
                     }}
                   />
 
@@ -243,7 +243,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                         ? { y: -8, scale: 1.06, opacity: 0.8 }
                         : { y: 0, scale: 1, opacity: 1 }
                     }
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <svg width="76" height="52" viewBox="0 0 80 56">
                       <rect
@@ -257,19 +257,13 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                         strokeOpacity="0.45"
                         strokeWidth="1.5"
                       />
-                      <motion.path
+                      <path
                         d="M3 8 L40 33 L77 8"
                         fill="none"
                         stroke="#D96B87"
                         strokeOpacity="0.6"
                         strokeWidth="1.6"
                         strokeLinecap="round"
-                        animate={
-                          stage === 'envelope-opening'
-                            ? { d: 'M3 8 L40 -10 L77 8' }
-                            : { d: 'M3 8 L40 33 L77 8' }
-                        }
-                        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                       />
                       {/* Wax heart seal */}
                       <circle cx="40" cy="30" r="9.5" fill="#D96B87" />
@@ -283,7 +277,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                   <p className="font-serif text-[1.15rem] font-semibold italic text-[#25213D]">
                     For Mishuu ♡
                   </p>
-                  <p className="mt-0.5 font-sans text-[12px] font-semibold text-[#D96B87]">
+                  <p className="mt-0.5 font-sans text-[12px] font-semibold text-[#B84B69]">
                     {stage === 'envelope-opening'
                       ? 'Opening gently…'
                       : 'Tap to open the letter 💌'}
@@ -311,14 +305,14 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                 </p>
               </div>
 
-              {/* Soft golden glow behind the unfolding letter */}
+              {/* Soft golden glow behind the unfolding letter (pure radial gradient) */}
               <div className="relative my-2 flex w-full flex-1 items-center justify-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-2 inset-y-4 rounded-3xl blur-2xl"
+                  className="pointer-events-none absolute -inset-4 rounded-3xl"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(246,214,139,0.42) 0%, rgba(244,184,204,0.22) 60%, transparent 82%)',
+                      'radial-gradient(circle, rgba(246,214,139,0.34) 0%, rgba(244,184,204,0.18) 54%, transparent 76%)',
                   }}
                 />
 
@@ -342,7 +336,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                   </div>
 
                   {/* Gradually Revealed Paragraphs */}
-                  <div className="space-y-3 select-text">
+                  <div aria-live="polite" className="space-y-3 select-text">
                     {FINAL_FOREVER_LETTER.paragraphs
                       .slice(0, visibleParagraphs)
                       .map((paragraph, idx) => (
@@ -377,7 +371,8 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                   <button
                     type="button"
                     onClick={handleRevealFullLetter}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full px-5 py-2.5 font-sans text-xs font-medium text-[#FFF4F0]/80 underline-offset-4 transition-colors hover:text-[#F6D68B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6D68B]"
+                    aria-label="Read full letter now"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full px-5 py-2.5 font-sans text-xs font-medium text-[#FFF4F0]/85 underline-offset-4 transition-colors hover:text-[#F6D68B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6D68B]"
                   >
                     Read full letter now
                   </button>
@@ -388,7 +383,8 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                     animate={{ opacity: 1, y: 0 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={handleFinishLetter}
-                    className="inline-flex min-h-[50px] cursor-pointer items-center justify-center rounded-full px-8 py-3 font-sans text-[15px] font-semibold text-[#FFF4F0] shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4B8CC]"
+                    aria-label="Hold this close and continue"
+                    className="inline-flex min-h-[50px] cursor-pointer items-center justify-center rounded-full px-7 py-3 font-sans text-[15px] font-semibold text-[#FFF4F0] shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4B8CC] sm:px-8"
                     style={{
                       background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
                       boxShadow:
@@ -417,6 +413,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
               <AnimatePresence mode="wait">
                 <motion.p
                   key={kittyPose}
+                  aria-live="polite"
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
@@ -437,7 +434,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
               key="stage-final-screen"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: prefersReducedMotion ? 0.3 : 0.85, ease: [0.22, 1, 0.36, 1] }}
               className="flex w-full flex-1 flex-col items-center justify-between pt-3 pb-1 text-center"
             >
               {/* Top Celebratory Typography */}
@@ -445,7 +442,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                 <motion.p
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.65, delay: 0.1 }}
+                  transition={{ duration: prefersReducedMotion ? 0.25 : 0.65, delay: prefersReducedMotion ? 0 : 0.1 }}
                   className="font-sans text-[12px] font-bold tracking-[0.18em] text-[#F6D68B] sm:text-[13px]"
                 >
                   {FINAL_BIRTHDAY_SCREEN_COPY.headline}
@@ -454,7 +451,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                 <motion.h1
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.75, delay: 0.22 }}
+                  transition={{ duration: prefersReducedMotion ? 0.25 : 0.75, delay: prefersReducedMotion ? 0 : 0.22 }}
                   className="mt-2.5 font-serif text-[2.25rem] leading-tight font-semibold italic text-[#FFF4F0] sm:text-[2.6rem]"
                   style={{
                     textShadow: '0 6px 24px rgba(244, 184, 204, 0.35)',
@@ -467,7 +464,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                 <motion.p
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.75, delay: 0.38 }}
+                  transition={{ duration: prefersReducedMotion ? 0.25 : 0.75, delay: prefersReducedMotion ? 0 : 0.38 }}
                   className="mt-3 max-w-[300px] font-sans text-[14px] leading-relaxed font-medium text-[#FFF4F0]/86 sm:text-[15px]"
                   style={{ textWrap: 'balance' }}
                 >
@@ -479,10 +476,10 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
               <div className="relative my-2 flex items-center justify-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-2 h-7 w-40 rounded-full blur-md"
+                  className="pointer-events-none absolute -bottom-3 h-10 w-48 rounded-full"
                   style={{
                     background:
-                      'radial-gradient(ellipse at center, rgba(246,214,139,0.28) 0%, rgba(244,184,204,0.22) 60%, transparent 85%)',
+                      'radial-gradient(ellipse at center, rgba(246,214,139,0.28) 0%, rgba(244,184,204,0.2) 55%, transparent 78%)',
                   }}
                 />
                 <FinalForeverKitty pose="celebrating" showEnvelope={false} compact />
@@ -494,6 +491,7 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={onReplayStory}
+                  aria-label="Replay our story from the beginning"
                   className="inline-flex min-h-[50px] w-full max-w-[290px] cursor-pointer items-center justify-center rounded-full px-6 py-3 font-sans text-[14.5px] font-semibold text-[#FFF4F0] shadow-lg transition-shadow focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4B8CC]"
                   style={{
                     background: 'linear-gradient(135deg, #D96B87 0%, #C95776 100%)',
@@ -510,7 +508,8 @@ export function FinalSurpriseScene({ onReplayStory }: FinalSurpriseSceneProps) {
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={handleReadLetterAgain}
-                  className="inline-flex min-h-[46px] w-full max-w-[290px] cursor-pointer items-center justify-center rounded-full border border-[#F6D68B]/45 bg-[#FFF4F0]/10 px-6 py-2.5 font-sans text-[13.5px] font-semibold text-[#F6D68B] backdrop-blur-xs transition-colors hover:bg-[#FFF4F0]/16 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6D68B]"
+                  aria-label="Read the final letter again"
+                  className="inline-flex min-h-[46px] w-full max-w-[290px] cursor-pointer items-center justify-center rounded-full border border-[#F6D68B]/45 bg-[#FFF4F0]/14 px-6 py-2.5 font-sans text-[13.5px] font-semibold text-[#F6D68B] transition-colors hover:bg-[#FFF4F0]/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6D68B]"
                 >
                   <span className="whitespace-nowrap">
                     {FINAL_BIRTHDAY_SCREEN_COPY.readLetterAgainLabel}
